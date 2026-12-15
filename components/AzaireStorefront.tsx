@@ -843,24 +843,16 @@ export function AzaireStorefront() {
                 href="https://www.instagram.com/azaire_perfumes?utm_source=qr&lqvp=amZyMTFjNnFubjk="
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 block rounded-sm border border-[#d4af6a]/35 bg-[#f4eee4] p-3 transition-transform hover:scale-[1.03]"
+                className="mt-3 block overflow-hidden rounded-lg border border-[#d4af6a]/35 shadow-[0_12px_30px_rgba(0,0,0,0.65)] transition-transform hover:scale-[1.03]"
                 aria-label="Follow @azaire_perfumes on Instagram"
               >
-                {/* Clean geometric QR code SVG */}
-                <svg
-                  width="96"
-                  height="96"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-label="AZAIRE Instagram QR Code"
-                >
-                  <rect width="24" height="24" fill="#F4EEE4" />
-                  <path
-                    d="M2 2h7v7H2V2zm2 2v3h3V4H4zm11-2h7v7h-7V2zm2 2v3h3V4h-3zM2 15h7v7H2v-7zm2 2v3h3v-3H4zm7-13h2v3h-2V4zm0 5h2v2h-2V9zm3 2h2v2h-2v-2zm-3 2h2v2h-2v-2zm5-2h3v2h-3v-2zm2 4h3v2h-3v-2zm-4 0h2v4h-2v-4zm-3 2h2v5h-2v-5zm7 3h3v2h-3v-2zm-2 2h2v2h-2v-2zm4 0h2v2h-2v-2z"
-                    fill="#080706"
-                  />
-                </svg>
+                <Image
+                  src="/images/azaire-instagram-qr.jpg"
+                  alt="AZAIRE Perfumes Instagram QR Code"
+                  width={128}
+                  height={128}
+                  className="h-32 w-32 object-cover"
+                />
               </a>
               <a
                 href="https://www.instagram.com/azaire_perfumes?utm_source=qr&lqvp=amZyMTFjNnFubjk="
