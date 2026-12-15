@@ -1,26 +1,70 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-obsidian: #080706;
+  --color-obsidian-soft: #100e0c;
+  --color-obsidian-card: #141210;
+  --color-gold: #d4af6a;
+  --color-gold-light: #ebd09b;
+  --color-gold-dim: #8c7040;
+  --color-champagne: #f4eee4;
+  --color-muted: #9e9485;
+  --font-serif: "Cormorant Garamond", Didot, "Bodoni MT", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: #080706;
+  color: #f4eee4;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #080706;
+  color: #f4eee4;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.gold-border {
+  border-color: rgba(212, 175, 106, 0.22);
+}
+
+.gold-border-strong {
+  border-color: rgba(212, 175, 106, 0.45);
+}
+
+.ambient-gold-glow {
+  background: radial-gradient(
+    ellipse 60% 50% at 50% 0%,
+    rgba(212, 175, 106, 0.08) 0%,
+    rgba(8, 7, 6, 0) 75%
+  );
+}
+
+.liquid-banner-bg {
+  background: linear-gradient(
+    90deg,
+    rgba(18, 15, 11, 0.96) 0%,
+    rgba(56, 42, 22, 0.55) 50%,
+    rgba(18, 15, 11, 0.96) 100%
+  );
+}
+
+/* Custom luxury scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080706;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 106, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 106, 0.55);
 }
