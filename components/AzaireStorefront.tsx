@@ -794,12 +794,42 @@ export function AzaireStorefront() {
                   <h3 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#ebd09b]">
                     ORDER &amp; SUPPORT
                   </h3>
-                  <p className="mt-3 text-xs text-[#9e9485]">
-                    concierge@azaireperfume.com
-                  </p>
-                  <p className="mt-1.5 text-xs text-[#9e9485]">
-                    Atelier Hours: Mon – Sat, 10:00 – 19:00 IST
-                  </p>
+                  <div className="mt-3 space-y-1.5 text-xs text-[#9e9485]">
+                    <p>
+                      <a
+                        href="tel:+917398549455"
+                        className="transition-colors hover:text-[#ebd09b]"
+                      >
+                        +91 7398549455
+                      </a>
+                    </p>
+                    <p>
+                      <a
+                        href="tel:+91880855295"
+                        className="transition-colors hover:text-[#ebd09b]"
+                      >
+                        +91 880855295
+                      </a>
+                    </p>
+                    <p>
+                      <a
+                        href="mailto:concierge@azaireperfume.com"
+                        className="transition-colors hover:text-[#ebd09b]"
+                      >
+                        concierge@azaireperfume.com
+                      </a>
+                    </p>
+                    <p>
+                      <a
+                        href="https://www.instagram.com/azaire_perfumes?utm_source=qr&lqvp=amZyMTFjNnFubjk="
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#d4af6a] transition-colors hover:text-[#ebd09b]"
+                      >
+                        Instagram · @azaire_perfumes
+                      </a>
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -807,9 +837,15 @@ export function AzaireStorefront() {
             {/* QR Code Block */}
             <div className="flex flex-col items-start md:col-span-4 md:items-end">
               <p className="text-[10px] uppercase tracking-[0.25em] text-[#9e9485]">
-                SCAN FOR ATELIER UPDATES
+                SCAN OR TAP FOR INSTAGRAM
               </p>
-              <div className="mt-3 rounded-sm border border-[#d4af6a]/35 bg-[#f4eee4] p-3">
+              <a
+                href="https://www.instagram.com/azaire_perfumes?utm_source=qr&lqvp=amZyMTFjNnFubjk="
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 block rounded-sm border border-[#d4af6a]/35 bg-[#f4eee4] p-3 transition-transform hover:scale-[1.03]"
+                aria-label="Follow @azaire_perfumes on Instagram"
+              >
                 {/* Clean geometric QR code SVG */}
                 <svg
                   width="96"
@@ -817,7 +853,7 @@ export function AzaireStorefront() {
                   viewBox="0 0 24 24"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
-                  aria-label="AZAIRE QR Code"
+                  aria-label="AZAIRE Instagram QR Code"
                 >
                   <rect width="24" height="24" fill="#F4EEE4" />
                   <path
@@ -825,10 +861,15 @@ export function AzaireStorefront() {
                     fill="#080706"
                   />
                 </svg>
-              </div>
-              <p className="mt-2 text-[10px] tracking-[0.18em] text-[#d4af6a]">
-                @azaireperfume
-              </p>
+              </a>
+              <a
+                href="https://www.instagram.com/azaire_perfumes?utm_source=qr&lqvp=amZyMTFjNnFubjk="
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 text-[10px] tracking-[0.18em] text-[#d4af6a] hover:text-[#ebd09b]"
+              >
+                @azaire_perfumes
+              </a>
             </div>
           </div>
 
