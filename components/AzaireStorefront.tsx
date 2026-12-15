@@ -813,10 +813,10 @@ export function AzaireStorefront() {
                     </p>
                     <p>
                       <a
-                        href="mailto:concierge@azaireperfume.com"
+                        href="mailto:azaireperfum@gmail.com"
                         className="transition-colors hover:text-[#ebd09b]"
                       >
-                        concierge@azaireperfume.com
+                        azaireperfum@gmail.com
                       </a>
                     </p>
                     <p>
