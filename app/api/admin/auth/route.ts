@@ -1,10 +1,15 @@
 import { NextResponse } from "next/server";
 import {
   ADMIN_COOKIE_NAME,
-  getSessionToken,
+  SESSION_LIFETIME_SECONDS,
+  checkLoginLockout,
+  clearFailedLogins,
+  createSignedSessionToken,
   isAdminAuthenticated,
+  recordFailedLogin,
   verifyCredentials,
 } from "@/lib/auth";
+import { getClientIp } from "@/lib/security";
 
 export async function GET() {
   const authenticated = await isAdminAuthenticated();
@@ -12,6 +17,18 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const clientIp = getClientIp(request);
+
+  const lockout = checkLoginLockout(clientIp);
+  if (lockout.locked) {
+    return NextResponse.json(
+      {
+        error: `Too many failed attempts. Access locked for security. Please try again in ${lockout.remainingMinutes} minute(s).`,
+      },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = (await request.json()) as {
       email?: string;
@@ -26,18 +43,28 @@ export async function POST(request: Request) {
     }
 
     if (!verifyCredentials(body.email, body.password)) {
+      const remainingAttempts = recordFailedLogin(clientIp);
+      // 400ms penalty delay against automated brute force
+      await new Promise((resolve) => setTimeout(resolve, 400));
       return NextResponse.json(
-        { error: "Invalid atelier credentials." },
+        {
+          error: "Invalid atelier credentials.",
+          remainingAttempts,
+        },
         { status: 401 }
       );
     }
 
+    clearFailedLogins(clientIp);
+    const token = createSignedSessionToken();
+
     const response = NextResponse.json({ authenticated: true });
-    response.cookies.set(ADMIN_COOKIE_NAME, getSessionToken(), {
+    response.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7,
+      maxAge: SESSION_LIFETIME_SECONDS,
     });
     return response;
   } catch {

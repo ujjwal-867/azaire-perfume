@@ -1,26 +1,49 @@
 import { NextResponse } from "next/server";
 import { WaitlistEntry } from "@/data/azaire";
 import { isAdminAuthenticated } from "@/lib/auth";
+import {
+  checkRateLimit,
+  getClientIp,
+  hasHoneypotTriggered,
+  isValidEmail,
+  sanitizeText,
+} from "@/lib/security";
 import { deleteWaitlistById, insertWaitlist } from "@/lib/store";
 
-export async function POST(request: Request) {
-  try {
-    const body = (await request.json()) as {
-      email?: string;
-      preferredSize?: string;
-    };
+const ALLOWED_SIZES = ["30ml", "50ml", "100ml"];
 
-    if (!body.email?.trim()) {
+export async function POST(request: Request) {
+  const clientIp = getClientIp(request);
+  const limit = checkRateLimit("waitlist", clientIp, 5, 10 * 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many waitlist requests. Please try again later." },
+      { status: 429 }
+    );
+  }
+
+  try {
+    const body = (await request.json()) as Record<string, unknown>;
+
+    if (hasHoneypotTriggered(body)) {
+      return NextResponse.json({ id: "wl-ignored" }, { status: 201 });
+    }
+
+    const email = sanitizeText(body.email, 120).toLowerCase();
+    const rawSize = sanitizeText(body.preferredSize, 10);
+    const preferredSize = ALLOWED_SIZES.includes(rawSize) ? rawSize : "50ml";
+
+    if (!isValidEmail(email)) {
       return NextResponse.json(
-        { error: "Email is required." },
+        { error: "Please provide a valid email address." },
         { status: 400 }
       );
     }
 
     const entry: WaitlistEntry = {
       id: `wl-${Date.now()}`,
-      email: body.email.trim().toLowerCase(),
-      preferredSize: body.preferredSize || "50ml",
+      email,
+      preferredSize,
       createdAt: new Date().toISOString(),
     };
 
@@ -40,7 +63,7 @@ export async function DELETE(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const id = searchParams.get("id");
+  const id = sanitizeText(searchParams.get("id"), 64);
   if (!id) {
     return NextResponse.json(
       { error: "Waitlist id required." },
