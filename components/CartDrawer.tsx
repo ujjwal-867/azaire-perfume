@@ -43,7 +43,7 @@ function buildWhatsAppOrderUrl(params: {
   const itemLines = params.items
     .map(
       (item, idx) =>
-        `${idx + 1}. ${item.name} (${item.subtitle}) × ${item.quantity} — ₹${
+        `${idx + 1}. ${item.name} (${item.subtitle}) — Qty: ${item.quantity} × ₹${item.price} = ₹${
           item.price * item.quantity
         }`
     )
@@ -51,16 +51,16 @@ function buildWhatsAppOrderUrl(params: {
 
   const message = [
     `*New AZAIRE Atelier Order*`,
-    `Reference: ${params.orderId}`,
+    `Order Reference: ${params.orderId}`,
     ``,
-    `*Items:*`,
+    `*Product Details:*`,
     itemLines,
     ``,
-    `*Total:* ₹${params.subtotal.toLocaleString("en-IN")}`,
+    `*Final Price:* ₹${params.subtotal.toLocaleString("en-IN")}`,
     ``,
-    `*Customer Details:*`,
+    `*Customer & Delivery Details:*`,
     `Name: ${params.customerName}`,
-    `Phone: ${params.customerPhone}`,
+    `Mobile: ${params.customerPhone}`,
     params.customerEmail ? `Email: ${params.customerEmail}` : null,
     `Address: ${params.shippingAddress}`,
   ]
