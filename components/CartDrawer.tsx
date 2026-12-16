@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
+  MessageCircle,
   Minus,
   Plus,
   ShoppingBag,
@@ -28,6 +29,47 @@ interface CartDrawerProps {
   onClearCart: () => void;
 }
 
+const WHATSAPP_NUMBER = "917398549455";
+
+function buildWhatsAppOrderUrl(params: {
+  orderId: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  shippingAddress: string;
+  items: CartItem[];
+  subtotal: number;
+}) {
+  const itemLines = params.items
+    .map(
+      (item, idx) =>
+        `${idx + 1}. ${item.name} (${item.subtitle}) × ${item.quantity} — ₹${
+          item.price * item.quantity
+        }`
+    )
+    .join("\n");
+
+  const message = [
+    `*New AZAIRE Atelier Order*`,
+    `Reference: ${params.orderId}`,
+    ``,
+    `*Items:*`,
+    itemLines,
+    ``,
+    `*Total:* ₹${params.subtotal.toLocaleString("en-IN")}`,
+    ``,
+    `*Customer Details:*`,
+    `Name: ${params.customerName}`,
+    `Phone: ${params.customerPhone}`,
+    params.customerEmail ? `Email: ${params.customerEmail}` : null,
+    `Address: ${params.shippingAddress}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
 export function CartDrawer({
   isOpen,
   items,
@@ -44,6 +86,7 @@ export function CartDrawer({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -62,32 +105,52 @@ export function CartDrawer({
     setError(null);
     setSubmitting(true);
 
+    let resolvedOrderId = `AZ-2026-${Date.now().toString().slice(-4)}`;
+    const snapshotItems = [...items];
+
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customerName,
-          customerEmail,
+          customerEmail: customerEmail || "whatsapp-order@azaireperfum.com",
           customerPhone,
           shippingAddress,
-          items,
+          items: snapshotItems,
         }),
       });
 
-      if (!res.ok) {
+      if (res.ok) {
+        const order = (await res.json()) as { id: string };
+        resolvedOrderId = order.id;
+      } else {
         const data = (await res.json()) as { error?: string };
-        throw new Error(data.error || "Unable to place order.");
+        if (res.status === 400) {
+          throw new Error(data.error || "Please check your details.");
+        }
       }
 
-      const order = (await res.json()) as { id: string };
-      setOrderId(order.id);
+      const waLink = buildWhatsAppOrderUrl({
+        orderId: resolvedOrderId,
+        customerName,
+        customerPhone,
+        customerEmail,
+        shippingAddress,
+        items: snapshotItems,
+        subtotal,
+      });
+
+      setOrderId(resolvedOrderId);
+      setWhatsappUrl(waLink);
       setStep("success");
       onClearCart();
       setCustomerName("");
       setCustomerEmail("");
       setCustomerPhone("");
       setShippingAddress("");
+
+      window.open(waLink, "_blank", "noopener,noreferrer");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Order failed.");
     } finally {
@@ -98,6 +161,7 @@ export function CartDrawer({
   const handleClose = () => {
     setStep("bag");
     setError(null);
+    setWhatsappUrl(null);
     onClose();
   };
 
@@ -124,7 +188,9 @@ export function CartDrawer({
               <ShoppingBag className="h-4 w-4 text-[#d4af6a]" />
             )}
             <h2 className="font-serif text-xl tracking-wide text-[#ebd09b]">
-              {step === "checkout" ? "Atelier Dispatch Details" : "Your Atelier Bag"}
+              {step === "checkout"
+                ? "Direct WhatsApp Order"
+                : "Your Atelier Bag"}
             </h2>
           </div>
           <button
@@ -143,7 +209,7 @@ export function CartDrawer({
             <div className="flex h-full flex-col items-center justify-center text-center">
               <CheckCircle2 className="h-12 w-12 text-[#d4af6a]" />
               <h3 className="mt-4 font-serif text-2xl text-[#ebd09b]">
-                Order Confirmed
+                Ready on WhatsApp
               </h3>
               {orderId && (
                 <p className="mt-1.5 text-[11px] uppercase tracking-[0.22em] text-[#d4af6a]">
@@ -151,13 +217,26 @@ export function CartDrawer({
                 </p>
               )}
               <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#9e9485]">
-                Thank you for choosing AZAIRE. Your order has been logged with
-                our atelier and will be hand-poured for dispatch.
+                Your order summary has been prepared for WhatsApp. Send the
+                pre-filled message so we can confirm and contact you directly.
               </p>
+
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex items-center gap-2 bg-[#d4af6a] px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#080706] transition-colors hover:bg-[#ebd09b]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Open WhatsApp Chat</span>
+                </a>
+              )}
+
               <button
                 type="button"
                 onClick={handleClose}
-                className="mt-6 border border-[#d4af6a]/50 px-6 py-2.5 text-[10px] uppercase tracking-[0.24em] text-[#ebd09b] transition-colors hover:bg-[#d4af6a] hover:text-[#080706]"
+                className="mt-3 border border-[#d4af6a]/40 px-6 py-2.5 text-[10px] uppercase tracking-[0.24em] text-[#ebd09b] transition-colors hover:bg-[#d4af6a]/15"
               >
                 Continue Exploring
               </button>
@@ -173,6 +252,11 @@ export function CartDrawer({
                   {error}
                 </div>
               )}
+
+              <p className="text-xs leading-relaxed text-[#9e9485]">
+                Enter your contact details to send your order directly to our
+                WhatsApp concierge (+91 7398549455).
+              </p>
 
               <div>
                 <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
@@ -190,49 +274,50 @@ export function CartDrawer({
 
               <div>
                 <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={customerEmail}
-                  onChange={(e) => setCustomerEmail(e.target.value)}
-                  placeholder="riya@example.com"
-                  className="mt-1.5 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
-                  Phone Number
+                  WhatsApp / Mobile Number
                 </label>
                 <input
                   type="tel"
                   required
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="+91 98201 44120"
+                  placeholder="10-digit mobile number"
                   className="mt-1.5 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
-                  Shipping Address
+                  Email Address (Optional)
+                </label>
+                <input
+                  type="email"
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="mt-1.5 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
+                  Delivery Address
                 </label>
                 <textarea
                   rows={3}
                   required
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
-                  placeholder="Street, Apartment, City, PIN Code"
+                  placeholder="House/Flat, Street, City, PIN Code"
                   className="mt-1.5 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
                 />
               </div>
 
               <div className="border border-[#d4af6a]/15 bg-[#141210] p-3.5 text-xs">
                 <div className="flex justify-between text-[#9e9485]">
-                  <span>Items ({items.reduce((s, i) => s + i.quantity, 0)})</span>
+                  <span>
+                    Items ({items.reduce((s, i) => s + i.quantity, 0)})
+                  </span>
                   <span className="text-[#ebd09b]">
                     ₹{subtotal.toLocaleString("en-IN")}
                   </span>
@@ -333,24 +418,28 @@ export function CartDrawer({
               </span>
             </div>
             <p className="mt-1 text-[10px] text-[#9e9485]">
-              Inclusive of taxes. Hand-poured &amp; dispatched within 24 hours.
+              Direct WhatsApp confirmation — no advance payment required.
             </p>
             {step === "bag" ? (
               <button
                 type="button"
                 onClick={() => setStep("checkout")}
-                className="mt-4 w-full bg-[#d4af6a] py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#080706] transition-colors hover:bg-[#ebd09b]"
+                className="mt-4 flex w-full items-center justify-center gap-2 bg-[#d4af6a] py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#080706] transition-colors hover:bg-[#ebd09b]"
               >
-                Proceed to Checkout
+                <MessageCircle className="h-4 w-4" />
+                <span>Order via WhatsApp</span>
               </button>
             ) : (
               <button
                 type="submit"
                 form="azaire-checkout-form"
                 disabled={submitting}
-                className="mt-4 w-full bg-[#d4af6a] py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#080706] transition-colors hover:bg-[#ebd09b] disabled:opacity-60"
+                className="mt-4 flex w-full items-center justify-center gap-2 bg-[#d4af6a] py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#080706] transition-colors hover:bg-[#ebd09b] disabled:opacity-60"
               >
-                {submitting ? "Placing Order..." : "Confirm & Place Order"}
+                <MessageCircle className="h-4 w-4" />
+                <span>
+                  {submitting ? "Preparing Order..." : "Send Order on WhatsApp"}
+                </span>
               </button>
             )}
           </div>

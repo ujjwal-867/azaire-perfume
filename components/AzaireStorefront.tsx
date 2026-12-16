@@ -16,6 +16,7 @@ import {
 import { Navbar } from "./Navbar";
 import { CartDrawer, CartItem } from "./CartDrawer";
 import { PerfumeLabelCard } from "./PerfumeLabelCard";
+import { FloatingWhatsApp } from "./FloatingWhatsApp";
 
 const FILTER_TABS: { label: string; value: FragranceCategory }[] = [
   { label: "ALL FRAGRANCES", value: "ALL" },
@@ -870,6 +871,8 @@ export function AzaireStorefront() {
           </div>
         </div>
       </footer>
+
+      <FloatingWhatsApp />
 
       <CartDrawer
         isOpen={isCartOpen}
