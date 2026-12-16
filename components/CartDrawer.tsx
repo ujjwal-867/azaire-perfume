@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
+  FileText,
   MessageCircle,
   Minus,
   Plus,
@@ -36,9 +37,11 @@ function buildWhatsAppOrderUrl(params: {
   customerName: string;
   customerPhone: string;
   customerEmail: string;
+  cityPin: string;
   shippingAddress: string;
   items: CartItem[];
   subtotal: number;
+  deliveryLabel: string;
 }) {
   const itemLines = params.items
     .map(
@@ -50,18 +53,20 @@ function buildWhatsAppOrderUrl(params: {
     .join("\n");
 
   const message = [
-    `*New AZAIRE Atelier Order*`,
-    `Order Reference: ${params.orderId}`,
+    `*AZAIRE PERFUME — ORDER PROFORMA*`,
+    `Proforma Ref: ${params.orderId}`,
     ``,
     `*Product Details:*`,
     itemLines,
     ``,
-    `*Final Price:* ₹${params.subtotal.toLocaleString("en-IN")}`,
+    `Delivery: ${params.deliveryLabel}`,
+    `*Final Payable Price:* ₹${params.subtotal.toLocaleString("en-IN")}`,
     ``,
-    `*Customer & Delivery Details:*`,
+    `*Customer Details:*`,
     `Name: ${params.customerName}`,
     `Mobile: ${params.customerPhone}`,
     params.customerEmail ? `Email: ${params.customerEmail}` : null,
+    `City & PIN: ${params.cityPin}`,
     `Address: ${params.shippingAddress}`,
   ]
     .filter(Boolean)
@@ -82,6 +87,7 @@ export function CartDrawer({
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [cityPin, setCityPin] = useState("");
   const [shippingAddress, setShippingAddress] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,6 +105,10 @@ export function CartDrawer({
     0,
     freeShippingThreshold - subtotal
   );
+  const deliveryLabel =
+    remainingForFreeShipping === 0
+      ? "Complimentary Atelier Delivery"
+      : "Standard Delivery (Confirmed on WhatsApp)";
 
   const handleOrderSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -107,6 +117,7 @@ export function CartDrawer({
 
     let resolvedOrderId = `AZ-2026-${Date.now().toString().slice(-4)}`;
     const snapshotItems = [...items];
+    const fullAddress = `${shippingAddress.trim()}, ${cityPin.trim()}`;
 
     try {
       const res = await fetch("/api/orders", {
@@ -116,7 +127,7 @@ export function CartDrawer({
           customerName,
           customerEmail: customerEmail || "whatsapp-order@azaireperfum.com",
           customerPhone,
-          shippingAddress,
+          shippingAddress: fullAddress,
           items: snapshotItems,
         }),
       });
@@ -136,9 +147,11 @@ export function CartDrawer({
         customerName,
         customerPhone,
         customerEmail,
+        cityPin,
         shippingAddress,
         items: snapshotItems,
         subtotal,
+        deliveryLabel,
       });
 
       setOrderId(resolvedOrderId);
@@ -148,6 +161,7 @@ export function CartDrawer({
       setCustomerName("");
       setCustomerEmail("");
       setCustomerPhone("");
+      setCityPin("");
       setShippingAddress("");
 
       window.open(waLink, "_blank", "noopener,noreferrer");
@@ -189,7 +203,7 @@ export function CartDrawer({
             )}
             <h2 className="font-serif text-xl tracking-wide text-[#ebd09b]">
               {step === "checkout"
-                ? "Direct WhatsApp Order"
+                ? "Order Proforma"
                 : "Your Atelier Bag"}
             </h2>
           </div>
@@ -209,16 +223,16 @@ export function CartDrawer({
             <div className="flex h-full flex-col items-center justify-center text-center">
               <CheckCircle2 className="h-12 w-12 text-[#d4af6a]" />
               <h3 className="mt-4 font-serif text-2xl text-[#ebd09b]">
-                Ready on WhatsApp
+                Proforma Ready on WhatsApp
               </h3>
               {orderId && (
                 <p className="mt-1.5 text-[11px] uppercase tracking-[0.22em] text-[#d4af6a]">
-                  Reference · {orderId}
+                  Proforma Ref · {orderId}
                 </p>
               )}
               <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#9e9485]">
-                Your order summary has been prepared for WhatsApp. Send the
-                pre-filled message so we can confirm and contact you directly.
+                Your completed proforma has been sent to WhatsApp. Tap send in
+                WhatsApp so our team can confirm and contact you directly.
               </p>
 
               {whatsappUrl && (
@@ -242,88 +256,147 @@ export function CartDrawer({
               </button>
             </div>
           ) : step === "checkout" ? (
-            <form
-              id="azaire-checkout-form"
-              onSubmit={handleOrderSubmit}
-              className="space-y-4"
-            >
-              {error && (
-                <div className="border border-red-500/40 bg-red-950/30 px-3 py-2 text-xs text-red-300">
-                  {error}
-                </div>
-              )}
-
-              <p className="text-xs leading-relaxed text-[#9e9485]">
-                Enter your contact details to send your order directly to our
-                WhatsApp concierge (+91 7398549455).
-              </p>
-
-              <div>
-                <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="e.g. Riya Kapoor"
-                  className="mt-1.5 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
-                  WhatsApp / Mobile Number
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="10-digit mobile number"
-                  className="mt-1.5 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
-                  Email Address (Optional)
-                </label>
-                <input
-                  type="email"
-                  value={customerEmail}
-                  onChange={(e) => setCustomerEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="mt-1.5 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
-                  Delivery Address
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  value={shippingAddress}
-                  onChange={(e) => setShippingAddress(e.target.value)}
-                  placeholder="House/Flat, Street, City, PIN Code"
-                  className="mt-1.5 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
-                />
-              </div>
-
-              <div className="border border-[#d4af6a]/15 bg-[#141210] p-3.5 text-xs">
-                <div className="flex justify-between text-[#9e9485]">
-                  <span>
-                    Items ({items.reduce((s, i) => s + i.quantity, 0)})
-                  </span>
-                  <span className="text-[#ebd09b]">
-                    ₹{subtotal.toLocaleString("en-IN")}
+            <div className="space-y-5">
+              {/* Pre-filled Proforma Invoice Card */}
+              <div className="border border-[#d4af6a]/30 bg-[#12100d] p-4">
+                <div className="flex items-center justify-between border-b border-[#d4af6a]/15 pb-3">
+                  <div className="flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-[#d4af6a]" />
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ebd09b]">
+                      Proforma Summary
+                    </span>
+                  </div>
+                  <span className="text-[10px] uppercase tracking-[0.18em] text-[#9e9485]">
+                    AZAIRE House
                   </span>
                 </div>
+
+                <div className="mt-3 space-y-2 text-xs">
+                  {items.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-start justify-between gap-3 border-b border-[#d4af6a]/10 pb-2 last:border-b-0 last:pb-0"
+                    >
+                      <div>
+                        <p className="font-medium text-[#f4eee4]">
+                          {item.name}
+                        </p>
+                        <p className="text-[10px] text-[#9e9485]">
+                          {item.quantity} × ₹{item.price} · {item.subtitle}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-medium text-[#ebd09b]">
+                        ₹{(item.price * item.quantity).toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-3 space-y-1.5 border-t border-[#d4af6a]/20 pt-3 text-xs">
+                  <div className="flex justify-between text-[#9e9485]">
+                    <span>Delivery</span>
+                    <span className="text-right text-[11px] text-[#f4eee4]/80">
+                      {remainingForFreeShipping === 0
+                        ? "Complimentary"
+                        : "Confirmed on WhatsApp"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm font-medium">
+                    <span className="text-[#ebd09b]">Final Price</span>
+                    <span className="font-serif text-lg text-[#ebd09b]">
+                      ₹{subtotal.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                </div>
               </div>
-            </form>
+
+              {/* Customer Fill-In Section */}
+              <form
+                id="azaire-checkout-form"
+                onSubmit={handleOrderSubmit}
+                className="space-y-3.5"
+              >
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#d4af6a]">
+                  Fill Your Details to Complete Proforma
+                </p>
+
+                {error && (
+                  <div className="border border-red-500/40 bg-red-950/30 px-3 py-2 text-xs text-red-300">
+                    {error}
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="e.g. Riya Kapoor"
+                    className="mt-1 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
+                    WhatsApp / Mobile Number *
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="10-digit mobile number"
+                    className="mt-1 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
+                      City &amp; PIN Code *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={cityPin}
+                      onChange={(e) => setCityPin(e.target.value)}
+                      placeholder="e.g. Mumbai 400050"
+                      className="mt-1 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
+                      Email (Optional)
+                    </label>
+                    <input
+                      type="email"
+                      value={customerEmail}
+                      onChange={(e) => setCustomerEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="mt-1 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
+                    Delivery Address *
+                  </label>
+                  <textarea
+                    rows={2}
+                    required
+                    value={shippingAddress}
+                    onChange={(e) => setShippingAddress(e.target.value)}
+                    placeholder="House/Flat No., Street, Landmark"
+                    className="mt-1 w-full border border-[#d4af6a]/25 bg-[#080706] px-3.5 py-2.5 text-xs text-[#f4eee4] placeholder:text-[#9e9485]/60 focus:border-[#d4af6a] focus:outline-none"
+                  />
+                </div>
+              </form>
+            </div>
           ) : items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <ShoppingBag className="h-10 w-10 text-[#d4af6a]/30" />
@@ -426,8 +499,8 @@ export function CartDrawer({
                 onClick={() => setStep("checkout")}
                 className="mt-4 flex w-full items-center justify-center gap-2 bg-[#d4af6a] py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#080706] transition-colors hover:bg-[#ebd09b]"
               >
-                <MessageCircle className="h-4 w-4" />
-                <span>Order via WhatsApp</span>
+                <FileText className="h-4 w-4" />
+                <span>Proceed to Order Proforma</span>
               </button>
             ) : (
               <button
@@ -438,7 +511,9 @@ export function CartDrawer({
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>
-                  {submitting ? "Preparing Order..." : "Send Order on WhatsApp"}
+                  {submitting
+                    ? "Preparing Proforma..."
+                    : "Send Proforma on WhatsApp"}
                 </span>
               </button>
             )}
