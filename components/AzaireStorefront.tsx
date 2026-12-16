@@ -805,10 +805,10 @@ export function AzaireStorefront() {
                     </p>
                     <p>
                       <a
-                        href="tel:+91880855295"
+                        href="tel:+918808552395"
                         className="transition-colors hover:text-[#ebd09b]"
                       >
-                        +91 880855295
+                        +91 8808552395
                       </a>
                     </p>
                     <p>
