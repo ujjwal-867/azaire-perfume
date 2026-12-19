@@ -143,11 +143,22 @@ export async function readStore(): Promise<StoreDatabase> {
     ]);
 
   return {
-    fragrances: (fragrancesRes.data ?? []).map(mapFragranceRow),
-    combos: (combosRes.data ?? []).map(mapComboRow),
-    feedback: (feedbackRes.data ?? []) as FeedbackEntry[],
-    orders: (ordersRes.data ?? []).map(mapOrderRow),
-    waitlist: (waitlistRes.data ?? []).map(mapWaitlistRow),
+    fragrances:
+      fragrancesRes.error || !fragrancesRes.data?.length
+        ? FRAGRANCES
+        : fragrancesRes.data.map(mapFragranceRow),
+    combos:
+      combosRes.error || !combosRes.data?.length
+        ? COMBOS
+        : combosRes.data.map(mapComboRow),
+    feedback:
+      feedbackRes.error || !feedbackRes.data?.length
+        ? INITIAL_FEEDBACK
+        : (feedbackRes.data as FeedbackEntry[]),
+    orders: ordersRes.error ? [] : (ordersRes.data ?? []).map(mapOrderRow),
+    waitlist: waitlistRes.error
+      ? []
+      : (waitlistRes.data ?? []).map(mapWaitlistRow),
   };
 }
 

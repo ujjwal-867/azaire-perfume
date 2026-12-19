@@ -164,7 +164,10 @@ export function CartDrawer({
       setCityPin("");
       setShippingAddress("");
 
-      window.open(waLink, "_blank", "noopener,noreferrer");
+      const popup = window.open(waLink, "_blank", "noopener,noreferrer");
+      if (!popup) {
+        window.location.assign(waLink);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Order failed.");
     } finally {

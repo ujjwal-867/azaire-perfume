@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { Order, OrderItem, OrderStatus } from "@/data/azaire";
+import { COMBOS, FRAGRANCES, Order, OrderItem, OrderStatus } from "@/data/azaire";
 import { isAdminAuthenticated } from "@/lib/auth";
 import {
   checkRateLimit,
@@ -99,7 +99,9 @@ export async function POST(request: Request) {
         continue;
       }
 
-      const fragrance = store.fragrances.find((f) => f.id === itemId);
+      const fragrance =
+        store.fragrances.find((f) => f.id === itemId) ??
+        FRAGRANCES.find((f) => f.id === itemId);
       if (fragrance) {
         if (!fragrance.inStock) {
           return NextResponse.json(
@@ -117,7 +119,9 @@ export async function POST(request: Request) {
         continue;
       }
 
-      const combo = store.combos.find((c) => c.id === itemId);
+      const combo =
+        store.combos.find((c) => c.id === itemId) ??
+        COMBOS.find((c) => c.id === itemId);
       if (combo) {
         verifiedItems.push({
           id: combo.id,
@@ -153,7 +157,11 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString(),
     };
 
-    await insertOrder(newOrder);
+    try {
+      await insertOrder(newOrder);
+    } catch (dbErr) {
+      console.error("Order DB insert warning:", dbErr);
+    }
     return NextResponse.json(newOrder, { status: 201 });
   } catch {
     return NextResponse.json(
