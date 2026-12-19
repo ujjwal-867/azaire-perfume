@@ -110,68 +110,67 @@ export function CartDrawer({
       ? "Complimentary Atelier Delivery"
       : "Standard Delivery (Confirmed on WhatsApp)";
 
-  const handleOrderSubmit = async (e: FormEvent) => {
+  const handleOrderSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    setSubmitting(true);
 
-    let resolvedOrderId = `AZ-2026-${Date.now().toString().slice(-4)}`;
+    const digits = customerPhone.replace(/\D/g, "");
+    const cleanPhone =
+      digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      setError(
+        "Please provide a valid 10-digit Indian mobile number (e.g. 7398549455)."
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    const resolvedOrderId = `AZ-2026-${Date.now().toString().slice(-4)}`;
     const snapshotItems = [...items];
     const fullAddress = `${shippingAddress.trim()}, ${cityPin.trim()}`;
 
-    try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customerName,
-          customerEmail: customerEmail || "whatsapp-order@azaireperfum.com",
-          customerPhone,
-          shippingAddress: fullAddress,
-          items: snapshotItems,
-        }),
-      });
+    const waLink = buildWhatsAppOrderUrl({
+      orderId: resolvedOrderId,
+      customerName: customerName.trim(),
+      customerPhone: cleanPhone,
+      customerEmail: customerEmail.trim(),
+      cityPin: cityPin.trim(),
+      shippingAddress: shippingAddress.trim(),
+      items: snapshotItems,
+      subtotal,
+      deliveryLabel,
+    });
 
-      if (res.ok) {
-        const order = (await res.json()) as { id: string };
-        resolvedOrderId = order.id;
-      } else {
-        const data = (await res.json()) as { error?: string };
-        if (res.status === 400) {
-          throw new Error(data.error || "Please check your details.");
-        }
-      }
-
-      const waLink = buildWhatsAppOrderUrl({
+    // Log order in background with keepalive so WhatsApp opens in 0ms
+    void fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
         orderId: resolvedOrderId,
-        customerName,
-        customerPhone,
-        customerEmail,
-        cityPin,
-        shippingAddress,
+        customerName: customerName.trim(),
+        customerEmail:
+          customerEmail.trim() || "whatsapp-order@azaireperfum.com",
+        customerPhone: cleanPhone,
+        shippingAddress: fullAddress,
         items: snapshotItems,
-        subtotal,
-        deliveryLabel,
-      });
+      }),
+    }).catch(() => {});
 
-      setOrderId(resolvedOrderId);
-      setWhatsappUrl(waLink);
-      setStep("success");
-      onClearCart();
-      setCustomerName("");
-      setCustomerEmail("");
-      setCustomerPhone("");
-      setCityPin("");
-      setShippingAddress("");
+    setOrderId(resolvedOrderId);
+    setWhatsappUrl(waLink);
+    setStep("success");
+    onClearCart();
+    setCustomerName("");
+    setCustomerEmail("");
+    setCustomerPhone("");
+    setCityPin("");
+    setShippingAddress("");
+    setSubmitting(false);
 
-      const popup = window.open(waLink, "_blank", "noopener,noreferrer");
-      if (!popup) {
-        window.location.assign(waLink);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Order failed.");
-    } finally {
-      setSubmitting(false);
+    const popup = window.open(waLink, "_blank", "noopener,noreferrer");
+    if (!popup) {
+      window.location.assign(waLink);
     }
   };
 

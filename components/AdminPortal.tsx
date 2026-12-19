@@ -135,16 +135,19 @@ export function AdminPortal() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/admin/auth")
-      .then((res) => res.json())
-      .then((data: { authenticated?: boolean }) => {
-        if (data.authenticated) {
+    fetch("/api/store?scope=admin", { cache: "no-store" })
+      .then(async (res) => {
+        if (res.ok) {
+          const data = (await res.json()) as StoreDatabase;
           setAuthenticated(true);
-          void fetchAdminData();
+          setDb(data);
+        } else {
+          setAuthenticated(false);
         }
       })
+      .catch(() => setAuthenticated(false))
       .finally(() => setAuthChecking(false));
-  }, [fetchAdminData]);
+  }, []);
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
@@ -455,17 +458,6 @@ export function AdminPortal() {
             >
               <Lock className="h-3.5 w-3.5" />
               <span>{signingIn ? "AUTHENTICATING..." : "ENTER ATELIER"}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setEmail("admin@azaireperfume.com");
-                setPassword("azaire2026");
-              }}
-              className="w-full border border-[#d4af6a]/25 py-2 text-[10px] uppercase tracking-[0.2em] text-[#9e9485] transition-colors hover:border-[#d4af6a]/50 hover:text-[#ebd09b]"
-            >
-              Fill Demo Credentials
             </button>
           </form>
 

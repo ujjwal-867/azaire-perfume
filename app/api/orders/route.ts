@@ -144,7 +144,10 @@ export async function POST(request: Request) {
       0
     );
 
-    const orderNumber = `AZ-2026-${Date.now().toString().slice(-4)}`;
+    const requestedId = sanitizeText(body.orderId, 32);
+    const orderNumber = /^AZ-2026-\d{4,6}$/.test(requestedId)
+      ? requestedId
+      : `AZ-2026-${Date.now().toString().slice(-4)}`;
     const newOrder: Order = {
       id: orderNumber,
       customerName,
