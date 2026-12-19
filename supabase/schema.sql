@@ -58,12 +58,16 @@ create table if not exists public.waitlist (
   created_at timestamptz not null default now()
 );
 
--- Enable Row Level Security (server-side API routes use SUPABASE_SERVICE_ROLE_KEY)
-alter table public.fragrances enable row level security;
-alter table public.combos enable row level security;
-alter table public.orders enable row level security;
-alter table public.feedback enable row level security;
-alter table public.waitlist enable row level security;
+-- Restrict direct browser access (anon/authenticated) and grant full access to server-side service_role
+revoke all on all tables in schema public from anon, authenticated;
+grant usage on schema public to service_role;
+grant all privileges on all tables in schema public to service_role;
+
+alter table public.fragrances disable row level security;
+alter table public.combos disable row level security;
+alter table public.orders disable row level security;
+alter table public.feedback disable row level security;
+alter table public.waitlist disable row level security;
 
 -- Seed Signature Fragrances
 insert into public.fragrances (
