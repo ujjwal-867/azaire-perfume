@@ -19,8 +19,8 @@ import {
 const DB_PATH = path.join(process.cwd(), "data", "db.json");
 
 function getSupabaseClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\s+/g, "");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.replace(/\s+/g, "");
   if (!url || !serviceKey) return null;
 
   return createClient(url, serviceKey, {
