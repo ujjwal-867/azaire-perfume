@@ -141,21 +141,33 @@ export function CartDrawer({
       deliveryLabel,
     });
 
-    // Log order in background with keepalive so WhatsApp opens in 0ms
-    void fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      keepalive: true,
-      body: JSON.stringify({
-        orderId: resolvedOrderId,
-        customerName: customerName.trim(),
-        customerEmail:
-          customerEmail.trim() || "whatsapp-order@azaireperfum.com",
-        customerPhone: cleanPhone,
-        shippingAddress: fullAddress,
-        items: snapshotItems,
-      }),
-    }).catch(() => {});
+    // Persist order using sendBeacon (survives immediate WhatsApp navigation) with fetch fallback
+    const orderPayload = JSON.stringify({
+      orderId: resolvedOrderId,
+      customerName: customerName.trim(),
+      customerEmail:
+        customerEmail.trim() || "whatsapp-order@azaireperfum.com",
+      customerPhone: cleanPhone,
+      shippingAddress: fullAddress,
+      items: snapshotItems,
+    });
+
+    const sentViaBeacon =
+      typeof navigator !== "undefined" &&
+      typeof navigator.sendBeacon === "function" &&
+      navigator.sendBeacon(
+        "/api/orders",
+        new Blob([orderPayload], { type: "application/json" })
+      );
+
+    if (!sentViaBeacon) {
+      void fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: orderPayload,
+      }).catch(() => {});
+    }
 
     setOrderId(resolvedOrderId);
     setWhatsappUrl(waLink);

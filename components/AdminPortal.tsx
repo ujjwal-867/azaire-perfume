@@ -226,6 +226,11 @@ export function AdminPortal() {
       showToast(
         editingFragranceId ? "Fragrance updated" : "New fragrance published"
       );
+    } else {
+      const errData = (await res.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      showToast(errData.error || `Failed (${res.status})`);
     }
   };
 

@@ -73,10 +73,9 @@ export async function POST(request: Request) {
 
     await upsertFragrance(newFragrance);
     return NextResponse.json(newFragrance, { status: 201 });
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid fragrance payload." },
-      { status: 400 }
-    );
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Invalid fragrance payload.";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }
