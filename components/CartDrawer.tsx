@@ -110,7 +110,7 @@ export function CartDrawer({
       ? "Complimentary Atelier Delivery"
       : "Standard Delivery (Confirmed on WhatsApp)";
 
-  const handleOrderSubmit = (e: FormEvent) => {
+  const handleOrderSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -141,32 +141,28 @@ export function CartDrawer({
       deliveryLabel,
     });
 
-    // Persist order using sendBeacon (survives immediate WhatsApp navigation) with fetch fallback
-    const orderPayload = JSON.stringify({
-      orderId: resolvedOrderId,
-      customerName: customerName.trim(),
-      customerEmail:
-        customerEmail.trim() || "whatsapp-order@azaireperfum.com",
-      customerPhone: cleanPhone,
-      shippingAddress: fullAddress,
-      items: snapshotItems,
-    });
-
-    const sentViaBeacon =
-      typeof navigator !== "undefined" &&
-      typeof navigator.sendBeacon === "function" &&
-      navigator.sendBeacon(
-        "/api/orders",
-        new Blob([orderPayload], { type: "application/json" })
-      );
-
-    if (!sentViaBeacon) {
-      void fetch("/api/orders", {
+    // Save order to Supabase/API first (bounded to 1.5s so WhatsApp still opens fast)
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
+    try {
+      await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        keepalive: true,
-        body: orderPayload,
-      }).catch(() => {});
+        signal: controller.signal,
+        body: JSON.stringify({
+          orderId: resolvedOrderId,
+          customerName: customerName.trim(),
+          customerEmail:
+            customerEmail.trim() || "whatsapp-order@azaireperfum.com",
+          customerPhone: cleanPhone,
+          shippingAddress: fullAddress,
+          items: snapshotItems,
+        }),
+      });
+    } catch {
+      // Never block WhatsApp redirect if network times out
+    } finally {
+      clearTimeout(timer);
     }
 
     setOrderId(resolvedOrderId);

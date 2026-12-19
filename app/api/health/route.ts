@@ -3,7 +3,13 @@ import { createClient } from "@supabase/supabase-js";
 import { readStore } from "@/lib/store";
 
 export async function GET() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\s+/g, "");
+  const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\s+/g, "");
+  let url: string | undefined;
+  try {
+    url = rawUrl ? new URL(rawUrl).origin : undefined;
+  } catch {
+    url = undefined;
+  }
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.replace(/\s+/g, "");
   const hasUrl = Boolean(url);
   const hasKey = Boolean(key);

@@ -18,8 +18,18 @@ import {
 
 const DB_PATH = path.join(process.cwd(), "data", "db.json");
 
+function normalizeSupabaseUrl(rawUrl: string | undefined): string | null {
+  if (!rawUrl) return null;
+  const cleaned = rawUrl.replace(/\s+/g, "");
+  try {
+    return new URL(cleaned).origin;
+  } catch {
+    return null;
+  }
+}
+
 function getSupabaseClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\s+/g, "");
+  const url = normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.replace(/\s+/g, "");
   if (!url || !serviceKey) return null;
 
@@ -141,6 +151,26 @@ export async function readStore(): Promise<StoreDatabase> {
       supabase.from("orders").select("*").order("created_at", { ascending: false }),
       supabase.from("waitlist").select("*").order("created_at", { ascending: false }),
     ]);
+
+  // Auto-seed default catalog into Supabase on first run if empty
+  if (!fragrancesRes.error && fragrancesRes.data?.length === 0) {
+    await supabase.from("fragrances").upsert(FRAGRANCES.map(toFragranceRow));
+  }
+  if (!combosRes.error && combosRes.data?.length === 0) {
+    await supabase.from("combos").upsert(
+      COMBOS.map((c) => ({
+        id: c.id,
+        name: c.name,
+        pair: c.pair,
+        price: c.price,
+        original_price: c.originalPrice,
+        description: c.description,
+      }))
+    );
+  }
+  if (!feedbackRes.error && feedbackRes.data?.length === 0) {
+    await supabase.from("feedback").upsert(INITIAL_FEEDBACK);
+  }
 
   return {
     fragrances:
