@@ -1,23 +1,26 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { readStore } from "@/lib/store";
+import { readPublicStore, readStore } from "@/lib/store";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const scope = searchParams.get("scope");
-  const db = await readStore();
 
   if (scope === "admin") {
     const authenticated = await isAdminAuthenticated();
     if (!authenticated) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    return NextResponse.json(db);
+    const db = await readStore();
+    return NextResponse.json(db, {
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
-  return NextResponse.json({
-    fragrances: db.fragrances,
-    combos: db.combos,
-    feedback: db.feedback.filter((entry) => entry.approved),
+  const publicData = await readPublicStore();
+  return NextResponse.json(publicData, {
+    headers: {
+      "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120",
+    },
   });
 }

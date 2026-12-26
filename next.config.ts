@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/api/(.*)",
+        source: "/api/(admin|orders|products|combos|feedback|waitlist)(.*)",
         headers: [
           {
             key: "Cache-Control",

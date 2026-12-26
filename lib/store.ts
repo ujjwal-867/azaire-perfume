@@ -147,6 +147,53 @@ function mapWaitlistRow(row: Record<string, unknown>): WaitlistEntry {
   };
 }
 
+export async function readPublicStore(): Promise<{
+  fragrances: Fragrance[];
+  combos: ComboOffer[];
+  feedback: FeedbackEntry[];
+}> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    const local = await readLocalDb();
+    return {
+      fragrances: local.fragrances,
+      combos: local.combos,
+      feedback: local.feedback.filter((entry) => entry.approved),
+    };
+  }
+
+  const [fragrancesRes, combosRes, feedbackRes] = await Promise.all([
+    supabase
+      .from("fragrances")
+      .select("*")
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("combos")
+      .select("*")
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("feedback")
+      .select("*")
+      .eq("approved", true)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  return {
+    fragrances:
+      fragrancesRes.error || !fragrancesRes.data?.length
+        ? FRAGRANCES
+        : fragrancesRes.data.map(mapFragranceRow),
+    combos:
+      combosRes.error || !combosRes.data?.length
+        ? COMBOS
+        : combosRes.data.map(mapComboRow),
+    feedback:
+      feedbackRes.error || !feedbackRes.data?.length
+        ? INITIAL_FEEDBACK
+        : (feedbackRes.data as FeedbackEntry[]),
+  };
+}
+
 export async function readStore(): Promise<StoreDatabase> {
   const supabase = getSupabaseClient();
   if (!supabase) return readLocalDb();
