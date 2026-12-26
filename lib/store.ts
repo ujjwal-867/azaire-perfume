@@ -67,10 +67,15 @@ async function writeLocalDb(data: StoreDatabase): Promise<void> {
 // Row mappers for Supabase snake_case <-> TypeScript camelCase
 function mapFragranceRow(row: Record<string, unknown>): Fragrance {
   const id = String(row.id);
+  const rawName = String(row.name);
+  const name =
+    id === "sana-al-nure" && rawName === "Sana Al Nure"
+      ? "Sana-Al-Noir"
+      : rawName;
   const fallbackImage = FRAGRANCES.find((f) => f.id === id)?.imageUrl;
   return {
     id,
-    name: String(row.name),
+    name,
     eyebrow: String(row.eyebrow),
     category: row.category as Fragrance["category"],
     format: String(row.format),

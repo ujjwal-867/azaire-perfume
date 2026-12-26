@@ -93,7 +93,7 @@ export const FRAGRANCES: Fragrance[] = [
     description:
       "Luminous white jasmine and Kashmir saffron resting on a veil of warm cashmere musk.",
     visualType: "tin",
-    imageUrl: "/images/products/shafaa.png",
+    imageUrl: "/images/products/shafaa.jpg",
     accentNote: "Floral Amber",
     inStock: true,
     notes: {
@@ -114,6 +114,7 @@ export const FRAGRANCES: Fragrance[] = [
     description:
       "Smoked Haitian vetiver and Atlas cedarwood tempered by crushed black pepper and ambergris.",
     visualType: "tin",
+    imageUrl: "/images/products/veloure.jpg",
     accentNote: "Woody Spice",
     inStock: true,
     notes: {
@@ -134,7 +135,7 @@ export const FRAGRANCES: Fragrance[] = [
     description:
       "Sun-drenched Sicilian bergamot and golden neroli layered over resinous labdanum and aged oud.",
     visualType: "tin",
-    imageUrl: "/images/products/elan-dor.png",
+    imageUrl: "/images/products/elan-dor.jpg",
     accentNote: "Citrus Resin",
     inStock: true,
     notes: {
@@ -147,7 +148,7 @@ export const FRAGRANCES: Fragrance[] = [
   },
   {
     id: "sana-al-nure",
-    name: "Sana Al Nure",
+    name: "Sana-Al-Noir",
     eyebrow: "LIMITED EDITION · UNISEX",
     category: "UNISEX",
     format: "Solid Extrait · 15g",
@@ -155,7 +156,7 @@ export const FRAGRANCES: Fragrance[] = [
     description:
       "Sacred Omani frankincense and Damascus rose infused with Mysore sandalwood and glowing amber.",
     visualType: "monogram",
-    imageUrl: "/images/products/sana-al-noir.png",
+    imageUrl: "/images/products/sana-al-noir.jpg",
     monogramLetter: "S",
     accentNote: "Royal Oud & Rose",
     inStock: true,
@@ -190,7 +191,7 @@ export const COMBOS: ComboOffer[] = [
   },
   {
     id: "combo-royal-atelier",
-    name: "Élan D'or + Sana Al Nure",
+    name: "Élan D'or + Sana-Al-Noir",
     pair: "Unisex Atelier Pair · 2 × 15g",
     price: 1049,
     originalPrice: 1148,

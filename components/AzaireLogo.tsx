@@ -139,14 +139,23 @@ export function AzaireLogo({
       </text>
       <line x1="228" y1="252" x2="268" y2="252" stroke="url(#azaireGoldCrest)" strokeWidth="0.9" strokeOpacity="0.6" />
 
-      {/* Ornamental diamond */}
+      {/* 8-petal rosette ornament matching official labels */}
+      <g stroke="url(#azaireGoldCrest)" strokeWidth="1" fill="none">
+        <circle cx="180" cy="275" r="5" />
+        <circle cx="180" cy="291" r="5" />
+        <circle cx="172" cy="283" r="5" />
+        <circle cx="188" cy="283" r="5" />
+        <circle cx="174.3" cy="277.3" r="5" />
+        <circle cx="185.7" cy="277.3" r="5" />
+        <circle cx="174.3" cy="288.7" r="5" />
+        <circle cx="185.7" cy="288.7" r="5" />
+      </g>
       <path
-        d="M180 278L185 283L180 288L175 283L180 278Z"
-        stroke="url(#azaireGoldCrest)"
-        strokeWidth="1"
+        d="M180 279L181.5 281.5L184 283L181.5 284.5L180 287L178.5 284.5L176 283L178.5 281.5L180 279Z"
+        fill="url(#azaireGoldCrest)"
       />
-      <line x1="115" y1="283" x2="168" y2="283" stroke="url(#azaireGoldCrest)" strokeWidth="0.6" strokeOpacity="0.4" />
-      <line x1="192" y1="283" x2="245" y2="283" stroke="url(#azaireGoldCrest)" strokeWidth="0.6" strokeOpacity="0.4" />
+      <line x1="105" y1="283" x2="158" y2="283" stroke="url(#azaireGoldCrest)" strokeWidth="0.7" strokeOpacity="0.45" />
+      <line x1="202" y1="283" x2="255" y2="283" stroke="url(#azaireGoldCrest)" strokeWidth="0.7" strokeOpacity="0.45" />
 
       {/* ESSENCE BEYOND DESIRE */}
       <text
