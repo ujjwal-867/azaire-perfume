@@ -6,9 +6,27 @@ interface PerfumeLabelCardProps {
 }
 
 export function PerfumeLabelCard({ fragrance }: PerfumeLabelCardProps) {
+  if (fragrance.imageUrl) {
+    return (
+      <div className="relative h-56 w-full overflow-hidden rounded-sm border border-[#d4af6a]/25 bg-[#080706]">
+        <Image
+          src={fragrance.imageUrl}
+          alt={`${fragrance.name} — AZAIRE Solid Perfume`}
+          fill
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080706]/80 via-transparent to-[#080706]/20" />
+        <span className="absolute bottom-2.5 left-2.5 border border-[#d4af6a]/40 bg-[#080706]/80 px-2 py-0.5 text-[9px] uppercase tracking-[0.22em] text-[#ebd09b] backdrop-blur-sm">
+          Direct-Use Solid Perfume
+        </span>
+      </div>
+    );
+  }
+
   if (fragrance.visualType === "monogram") {
     return (
-      <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-sm border border-[#d4af6a]/25 bg-gradient-to-b from-[#1a1610] via-[#0d0b09] to-[#080706]">
+      <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-sm border border-[#d4af6a]/25 bg-gradient-to-b from-[#1a1610] via-[#0d0b09] to-[#080706]">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,106,0.18)_0%,transparent_68%)]" />
         <div className="relative flex flex-col items-center">
           <span className="font-serif text-6xl font-medium tracking-wide text-[#d4af6a] drop-shadow-[0_0_24px_rgba(212,175,106,0.35)]">
@@ -23,7 +41,7 @@ export function PerfumeLabelCard({ fragrance }: PerfumeLabelCardProps) {
   }
 
   return (
-    <div className="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-sm border border-[#d4af6a]/20 bg-gradient-to-b from-[#17130e] via-[#0c0a08] to-[#080706] p-4">
+    <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-sm border border-[#d4af6a]/20 bg-gradient-to-b from-[#17130e] via-[#0c0a08] to-[#080706] p-4">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(212,175,106,0.12)_0%,transparent_70%)]" />
       {/* Black & gold rounded tin label */}
       <div className="relative flex h-34 w-28 flex-col items-center justify-between rounded-xl border border-[#d4af6a]/65 bg-[#090807] px-3 py-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.85),inset_0_0_16px_rgba(212,175,106,0.08)]">

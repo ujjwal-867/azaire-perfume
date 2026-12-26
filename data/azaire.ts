@@ -9,6 +9,7 @@ export interface Fragrance {
   price: number;
   description: string;
   visualType: "tin" | "monogram";
+  imageUrl?: string;
   monogramLetter?: string;
   accentNote: string;
   inStock: boolean;
@@ -92,6 +93,7 @@ export const FRAGRANCES: Fragrance[] = [
     description:
       "Luminous white jasmine and Kashmir saffron resting on a veil of warm cashmere musk.",
     visualType: "tin",
+    imageUrl: "/images/products/shafaa.jpg",
     accentNote: "Floral Amber",
     inStock: true,
     notes: {
@@ -132,6 +134,7 @@ export const FRAGRANCES: Fragrance[] = [
     description:
       "Sun-drenched Sicilian bergamot and golden neroli layered over resinous labdanum and aged oud.",
     visualType: "tin",
+    imageUrl: "/images/products/elan-dor.jpg",
     accentNote: "Citrus Resin",
     inStock: true,
     notes: {
@@ -152,6 +155,7 @@ export const FRAGRANCES: Fragrance[] = [
     description:
       "Sacred Omani frankincense and Damascus rose infused with Mysore sandalwood and glowing amber.",
     visualType: "monogram",
+    imageUrl: "/images/products/sana-al-noir.jpg",
     monogramLetter: "S",
     accentNote: "Royal Oud & Rose",
     inStock: true,

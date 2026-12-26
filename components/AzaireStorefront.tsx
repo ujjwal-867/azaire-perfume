@@ -255,8 +255,9 @@ export function AzaireStorefront() {
                 The Collection
               </h2>
               <p className="mt-2.5 text-xs leading-relaxed text-[#9e9485] sm:text-sm">
-                Alcohol-free, skin-warming solid extraits housed in matte
-                obsidian &amp; brushed-gold tins designed to travel effortlessly.
+                Ready-to-apply, alcohol-free solid perfumes housed in matte
+                obsidian &amp; brushed-gold tins—glide directly onto pulse
+                points anytime.
               </p>
             </div>
 
