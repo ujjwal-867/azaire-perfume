@@ -8,16 +8,18 @@ interface PerfumeLabelCardProps {
 export function PerfumeLabelCard({ fragrance }: PerfumeLabelCardProps) {
   if (fragrance.imageUrl) {
     return (
-      <div className="relative h-56 w-full overflow-hidden rounded-sm border border-[#d4af6a]/25 bg-[#080706]">
-        <Image
-          src={fragrance.imageUrl}
-          alt={`${fragrance.name} — AZAIRE Solid Perfume`}
-          fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080706]/80 via-transparent to-[#080706]/20" />
-        <span className="absolute bottom-2.5 left-2.5 border border-[#d4af6a]/40 bg-[#080706]/80 px-2 py-0.5 text-[9px] uppercase tracking-[0.22em] text-[#ebd09b] backdrop-blur-sm">
+      <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-sm border border-[#d4af6a]/25 bg-gradient-to-b from-[#17130e] via-[#0c0a08] to-[#080706] p-4">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(212,175,106,0.16)_0%,transparent_70%)]" />
+        <div className="relative h-full w-full">
+          <Image
+            src={fragrance.imageUrl}
+            alt={`${fragrance.name} — AZAIRE Solid Perfume`}
+            fill
+            className="object-contain p-1 drop-shadow-[0_14px_24px_rgba(0,0,0,0.9)] transition-transform duration-500 group-hover:scale-105"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          />
+        </div>
+        <span className="absolute bottom-2.5 left-2.5 border border-[#d4af6a]/40 bg-[#080706]/85 px-2 py-0.5 text-[9px] uppercase tracking-[0.22em] text-[#ebd09b] backdrop-blur-sm">
           Direct-Use Solid Perfume
         </span>
       </div>

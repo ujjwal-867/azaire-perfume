@@ -93,7 +93,7 @@ export const FRAGRANCES: Fragrance[] = [
     description:
       "Luminous white jasmine and Kashmir saffron resting on a veil of warm cashmere musk.",
     visualType: "tin",
-    imageUrl: "/images/products/shafaa.jpg",
+    imageUrl: "/images/products/shafaa.png",
     accentNote: "Floral Amber",
     inStock: true,
     notes: {
@@ -134,7 +134,7 @@ export const FRAGRANCES: Fragrance[] = [
     description:
       "Sun-drenched Sicilian bergamot and golden neroli layered over resinous labdanum and aged oud.",
     visualType: "tin",
-    imageUrl: "/images/products/elan-dor.jpg",
+    imageUrl: "/images/products/elan-dor.png",
     accentNote: "Citrus Resin",
     inStock: true,
     notes: {
@@ -155,7 +155,7 @@ export const FRAGRANCES: Fragrance[] = [
     description:
       "Sacred Omani frankincense and Damascus rose infused with Mysore sandalwood and glowing amber.",
     visualType: "monogram",
-    imageUrl: "/images/products/sana-al-noir.jpg",
+    imageUrl: "/images/products/sana-al-noir.png",
     monogramLetter: "S",
     accentNote: "Royal Oud & Rose",
     inStock: true,
