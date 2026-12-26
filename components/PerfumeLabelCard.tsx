@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Fragrance } from "@/data/azaire";
+import { AzaireLogo } from "./AzaireLogo";
 
 interface PerfumeLabelCardProps {
   fragrance: Fragrance;
@@ -47,14 +48,8 @@ export function PerfumeLabelCard({ fragrance }: PerfumeLabelCardProps) {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(212,175,106,0.12)_0%,transparent_70%)]" />
       {/* Black & gold rounded tin label */}
       <div className="relative flex h-34 w-28 flex-col items-center justify-between rounded-xl border border-[#d4af6a]/65 bg-[#090807] px-3 py-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.85),inset_0_0_16px_rgba(212,175,106,0.08)]">
-        <div className="relative h-12 w-12 overflow-hidden rounded-full border border-[#d4af6a]/30">
-          <Image
-            src="/images/azaire-crest.jpg"
-            alt="AZAIRE Crest"
-            fill
-            className="object-cover scale-125"
-            sizes="48px"
-          />
+        <div className="relative h-12 w-12 overflow-hidden rounded-full">
+          <AzaireLogo variant="compact" className="h-full w-full" />
         </div>
         <div className="flex flex-col items-center text-center">
           <span className="text-[7px] uppercase tracking-[0.3em] text-[#d4af6a]/80">

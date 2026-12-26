@@ -1,8 +1,8 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { AzaireLogo } from "./AzaireLogo";
 import {
   Check,
   Copy,
@@ -401,14 +401,8 @@ export function AdminPortal() {
         <div className="ambient-gold-glow pointer-events-none fixed inset-x-0 top-0 h-[420px]" />
         <div className="relative z-10 w-full max-w-md border border-[#d4af6a]/25 bg-[#100e0c] p-8 shadow-[0_24px_70px_rgba(0,0,0,0.85)]">
           <div className="flex flex-col items-center text-center">
-            <div className="relative h-14 w-14 overflow-hidden rounded-full border border-[#d4af6a]/50">
-              <Image
-                src="/images/azaire-crest.jpg"
-                alt="AZAIRE Crest"
-                fill
-                className="object-cover scale-125"
-                sizes="56px"
-              />
+            <div className="relative h-14 w-14 overflow-hidden rounded-full">
+              <AzaireLogo variant="compact" className="h-full w-full" />
             </div>
             <p className="mt-4 text-[10px] uppercase tracking-[0.32em] text-[#d4af6a]">
               HOUSE OF AZAIRE
@@ -533,14 +527,8 @@ export function AdminPortal() {
         <div>
           <div className="flex items-center justify-between lg:justify-start lg:gap-3">
             <div className="flex items-center gap-3">
-              <div className="relative h-9 w-9 overflow-hidden rounded-full border border-[#d4af6a]/50">
-                <Image
-                  src="/images/azaire-crest.jpg"
-                  alt="AZAIRE"
-                  fill
-                  className="object-cover scale-125"
-                  sizes="36px"
-                />
+              <div className="relative h-9 w-9 overflow-hidden rounded-full">
+                <AzaireLogo variant="compact" className="h-full w-full" />
               </div>
               <div>
                 <p className="font-serif text-lg tracking-[0.18em] text-[#ebd09b]">

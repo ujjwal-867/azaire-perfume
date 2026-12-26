@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { Menu, ShoppingBag, X } from "lucide-react";
+import { AzaireLogo } from "./AzaireLogo";
 
 interface NavbarProps {
   cartCount: number;
@@ -32,15 +32,8 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
           className="flex items-center gap-3 focus:outline-none"
           aria-label="AZAIRE Home"
         >
-          <div className="relative h-9 w-9 overflow-hidden rounded-full border border-[#d4af6a]/50 shadow-[0_0_16px_rgba(212,175,106,0.2)]">
-            <Image
-              src="/images/azaire-crest.jpg"
-              alt="AZAIRE Monogram"
-              fill
-              className="object-cover scale-125"
-              sizes="36px"
-              priority
-            />
+          <div className="relative h-9 w-9 overflow-hidden rounded-full shadow-[0_0_16px_rgba(212,175,106,0.2)]">
+            <AzaireLogo variant="compact" className="h-full w-full" />
           </div>
           <span className="font-serif text-lg tracking-[0.25em] text-[#ebd09b] sm:hidden">
             AZAIRE

@@ -17,6 +17,7 @@ import { Navbar } from "./Navbar";
 import { CartDrawer, CartItem } from "./CartDrawer";
 import { PerfumeLabelCard } from "./PerfumeLabelCard";
 import { FloatingWhatsApp } from "./FloatingWhatsApp";
+import { AzaireLogo } from "./AzaireLogo";
 
 const FILTER_TABS: { label: string; value: FragranceCategory }[] = [
   { label: "ALL FRAGRANCES", value: "ALL" },
@@ -225,14 +226,7 @@ export function AzaireStorefront() {
           <div className="md:col-span-5">
             <div className="mx-auto max-w-sm border border-[#d4af6a]/25 bg-[#0e0c0a] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.85)]">
               <div className="relative aspect-square w-full overflow-hidden border border-[#d4af6a]/20 bg-[#080706]">
-                <Image
-                  src="/images/azaire-crest.jpg"
-                  alt="AZAIRE Royal Crest"
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 768px) 100vw, 380px"
-                  priority
-                />
+                <AzaireLogo variant="crest" className="h-full w-full" />
               </div>
               <p className="mt-3.5 text-center text-[9px] uppercase tracking-[0.32em] text-[#9e9485]">
                 THE ART OF LUMINOUS EXPRESSION
