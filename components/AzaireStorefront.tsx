@@ -40,6 +40,7 @@ export function AzaireStorefront() {
   const [selectedSize, setSelectedSize] = useState<string>("50ml");
   const [waitlistEmail, setWaitlistEmail] = useState("");
   const [waitlistJoined, setWaitlistJoined] = useState(false);
+  const [waitlistError, setWaitlistError] = useState<string | null>(null);
 
   // Feedback form
   const [feedbackList, setFeedbackList] =
@@ -48,6 +49,7 @@ export function AzaireStorefront() {
   const [fbRating, setFbRating] = useState("5 / 5 — Extraordinary");
   const [fbMessage, setFbMessage] = useState("");
   const [fbSubmitted, setFbSubmitted] = useState(false);
+  const [fbError, setFbError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/store")
@@ -118,8 +120,9 @@ export function AzaireStorefront() {
   const handleWaitlistSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!waitlistEmail.trim()) return;
+    setWaitlistError(null);
     try {
-      await fetch("/api/waitlist", {
+      const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -127,26 +130,23 @@ export function AzaireStorefront() {
           preferredSize: selectedSize,
         }),
       });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setWaitlistError(data.error || "Unable to join waitlist right now.");
+        return;
+      }
+      setWaitlistJoined(true);
+      setWaitlistEmail("");
+      showToast(`Added to the ${selectedSize} Liquid Perfume private waitlist`);
     } catch {
-      // ignore network error
+      setWaitlistError("Network error. Please try again.");
     }
-    setWaitlistJoined(true);
-    setWaitlistEmail("");
-    showToast(`Added to the ${selectedSize} Liquid Perfume private waitlist`);
   };
 
   const handleFeedbackSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!fbName.trim() || !fbMessage.trim()) return;
-
-    let created: FeedbackEntry = {
-      id: `fb-${Date.now()}`,
-      name: fbName.trim(),
-      rating: fbRating,
-      message: fbMessage.trim(),
-      date: "Just now",
-      approved: true,
-    };
+    setFbError(null);
 
     try {
       const res = await fetch("/api/feedback", {
@@ -158,19 +158,19 @@ export function AzaireStorefront() {
           message: fbMessage.trim(),
         }),
       });
-      if (res.ok) {
-        created = (await res.json()) as FeedbackEntry;
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setFbError(data.error || "Unable to submit review right now.");
+        return;
       }
+      setFbName("");
+      setFbMessage("");
+      setFbSubmitted(true);
+      showToast("Thank you! Your review has been submitted for approval.");
+      setTimeout(() => setFbSubmitted(false), 4000);
     } catch {
-      // fallback to local state
+      setFbError("Network error. Please try again.");
     }
-
-    setFeedbackList((prev) => [created, ...prev]);
-    setFbName("");
-    setFbMessage("");
-    setFbSubmitted(true);
-    showToast("Thank you for sharing your AZAIRE experience");
-    setTimeout(() => setFbSubmitted(false), 3500);
   };
 
   return (
@@ -556,6 +556,9 @@ export function AzaireStorefront() {
                   {waitlistJoined ? "RESERVED" : "NOTIFY ME"}
                 </button>
               </form>
+              {waitlistError && (
+                <p className="mt-2 text-xs text-red-400">{waitlistError}</p>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -602,7 +605,8 @@ export function AzaireStorefront() {
                   (all single solid perfumes, two-perfume combos, and upcoming
                   liquid perfume bottles, excluding shipping fees). Your 2-year
                   validity starts on the date your membership order is
-                  confirmed.
+                  confirmed, and our concierge applies your 15% discount on
+                  WhatsApp.
                 </p>
               </div>
 
@@ -660,26 +664,32 @@ export function AzaireStorefront() {
 
               {/* Recent Reviews */}
               <div className="mt-8 space-y-4">
-                {feedbackList.slice(0, 3).map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="border border-[#d4af6a]/15 bg-[#12100d] p-4"
-                  >
-                    <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#d4af6a]">
-                      <span className="inline-flex items-center gap-1">
-                        <Star className="h-3 w-3 fill-[#d4af6a]" />
-                        {entry.rating}
-                      </span>
-                      <span className="text-[#9e9485]">{entry.date}</span>
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-[#f4eee4]/90">
-                      &ldquo;{entry.message}&rdquo;
-                    </p>
-                    <p className="mt-2 text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
-                      — {entry.name}
-                    </p>
+                {feedbackList.length === 0 ? (
+                  <div className="border border-[#d4af6a]/15 bg-[#12100d] p-4 text-xs text-[#9e9485]">
+                    Be the first collector to share your AZAIRE experience.
                   </div>
-                ))}
+                ) : (
+                  feedbackList.slice(0, 3).map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="border border-[#d4af6a]/15 bg-[#12100d] p-4"
+                    >
+                      <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#d4af6a]">
+                        <span className="inline-flex items-center gap-1">
+                          <Star className="h-3 w-3 fill-[#d4af6a]" />
+                          {entry.rating}
+                        </span>
+                        <span className="text-[#9e9485]">{entry.date}</span>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[#f4eee4]/90">
+                        &ldquo;{entry.message}&rdquo;
+                      </p>
+                      <p className="mt-2 text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
+                        — {entry.name}
+                      </p>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
 
@@ -754,8 +764,11 @@ export function AzaireStorefront() {
                   </button>
                   {fbSubmitted && (
                     <span className="text-xs text-[#ebd09b]">
-                      Published to Guestbook
+                      Submitted for approval
                     </span>
+                  )}
+                  {fbError && (
+                    <span className="text-xs text-red-400">{fbError}</span>
                   )}
                 </div>
               </form>

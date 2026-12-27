@@ -6,19 +6,22 @@ export const SESSION_LIFETIME_SECONDS = 14400; // 4 hours
 export const MAX_LOGIN_ATTEMPTS = 5;
 export const LOCKOUT_WINDOW_MS = 900 * 1000; // 15 minutes
 
-const ADMIN_EMAIL =
-  process.env.AZAIRE_ADMIN_EMAIL || "admin@azaireperfume.com";
-const ADMIN_PASSWORD =
-  process.env.AZAIRE_ADMIN_PASSWORD || "azaire2026";
-const SESSION_SECRET =
-  process.env.AZAIRE_ADMIN_TOKEN || "azaire-atelier-admin-session-2026";
-
 interface LoginAttemptRecord {
   count: number;
   lastAttempt: number;
 }
 
 const loginAttempts = new Map<string, LoginAttemptRecord>();
+
+function getAuthConfig() {
+  const email = process.env.AZAIRE_ADMIN_EMAIL?.trim();
+  const password = process.env.AZAIRE_ADMIN_PASSWORD;
+  const secret = process.env.AZAIRE_ADMIN_TOKEN;
+  if (!email || !password || !secret) {
+    return null;
+  }
+  return { email, password, secret };
+}
 
 function constantTimeEquals(a: string, b: string): boolean {
   const hashA = crypto.createHash("sha256").update(a).digest();
@@ -27,39 +30,48 @@ function constantTimeEquals(a: string, b: string): boolean {
 }
 
 export function verifyCredentials(email: string, password: string): boolean {
-  if (!email || !password) return false;
+  const config = getAuthConfig();
+  if (!config || !email || !password) return false;
   const emailMatch = constantTimeEquals(
     email.trim().toLowerCase(),
-    ADMIN_EMAIL.toLowerCase()
+    config.email.toLowerCase()
   );
-  const passwordMatch = constantTimeEquals(password, ADMIN_PASSWORD);
+  const passwordMatch = constantTimeEquals(password, config.password);
   return emailMatch && passwordMatch;
 }
 
 export function createSignedSessionToken(): string {
+  const config = getAuthConfig();
+  if (!config) {
+    throw new Error("Admin session secret is not configured.");
+  }
   const expiresAt = Math.floor(Date.now() / 1000) + SESSION_LIFETIME_SECONDS;
   const nonce = crypto.randomBytes(16).toString("hex");
   const payload = `${expiresAt}.${nonce}`;
   const sig = crypto
-    .createHmac("sha256", SESSION_SECRET)
+    .createHmac("sha256", config.secret)
     .update(payload)
     .digest("hex");
   return `${payload}.${sig}`;
 }
 
 export function verifySignedSessionToken(token: string | undefined): boolean {
-  if (!token) return false;
+  const config = getAuthConfig();
+  if (!config || !token) return false;
   const parts = token.split(".");
   if (parts.length !== 3) return false;
 
   const [expiresStr, nonce, sig] = parts;
   const expiresAt = Number(expiresStr);
-  if (!Number.isFinite(expiresAt) || expiresAt <= Math.floor(Date.now() / 1000)) {
+  if (
+    !Number.isFinite(expiresAt) ||
+    expiresAt <= Math.floor(Date.now() / 1000)
+  ) {
     return false;
   }
 
   const expectedSig = crypto
-    .createHmac("sha256", SESSION_SECRET)
+    .createHmac("sha256", config.secret)
     .update(`${expiresStr}.${nonce}`)
     .digest("hex");
 

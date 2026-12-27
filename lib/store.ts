@@ -104,6 +104,7 @@ function toFragranceRow(item: Fragrance) {
     price: item.price,
     description: item.description,
     visual_type: item.visualType,
+    image_url: item.imageUrl ?? null,
     monogram_letter: item.monogramLetter ?? null,
     accent_note: item.accentNote,
     in_stock: item.inStock,
@@ -222,9 +223,6 @@ export async function readStore(): Promise<StoreDatabase> {
         description: c.description,
       }))
     );
-  }
-  if (!feedbackRes.error && feedbackRes.data?.length === 0) {
-    await supabase.from("feedback").upsert(INITIAL_FEEDBACK);
   }
 
   return {

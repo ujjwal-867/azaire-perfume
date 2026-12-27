@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { readStore } from "@/lib/store";
 
 export async function GET() {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\s+/g, "");
   let url: string | undefined;
   try {

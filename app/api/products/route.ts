@@ -45,18 +45,26 @@ export async function POST(request: Request) {
       .replace(/(^-|-$)/g, "");
     const id = `${slug || "fragrance"}-${Date.now().toString().slice(-4)}`;
 
+    const rawImageUrl = sanitizeText(payload.imageUrl, 300);
+    const imageUrl =
+      rawImageUrl &&
+      (rawImageUrl.startsWith("/") || rawImageUrl.startsWith("https://"))
+        ? rawImageUrl
+        : undefined;
+
     const newFragrance: Fragrance = {
       id,
       name,
       eyebrow:
         sanitizeText(payload.eyebrow, 60) || `ATELIER · ${category}`,
       category,
-      format: sanitizeText(payload.format, 60) || "Solid Extrait · 15g",
+      format: sanitizeText(payload.format, 60) || "Solid Perfume · 15g Net Wt.",
       price,
       description:
         sanitizeText(payload.description, 400) ||
-        "Small-batch artisanal extrait blended for lasting skin intimacy.",
+        "Small-batch artisanal solid perfume blended for lasting skin intimacy.",
       visualType,
+      imageUrl,
       monogramLetter: sanitizeText(payload.monogramLetter, 2) || undefined,
       accentNote: sanitizeText(payload.accentNote, 60) || "Signature Blend",
       inStock: payload.inStock ?? true,

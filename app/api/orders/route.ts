@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { COMBOS, FRAGRANCES, Order, OrderItem, OrderStatus } from "@/data/azaire";
 import { isAdminAuthenticated } from "@/lib/auth";
@@ -145,9 +146,9 @@ export async function POST(request: Request) {
     );
 
     const requestedId = sanitizeText(body.orderId, 32);
-    const orderNumber = /^AZ-2026-\d{4,6}$/.test(requestedId)
+    const orderNumber = /^AZ-2026-[A-F0-9]{6}$/.test(requestedId)
       ? requestedId
-      : `AZ-2026-${Date.now().toString().slice(-4)}`;
+      : `AZ-2026-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
     const newOrder: Order = {
       id: orderNumber,
       customerName,
@@ -163,7 +164,11 @@ export async function POST(request: Request) {
     try {
       await insertOrder(newOrder);
     } catch (dbErr) {
-      console.error("Order DB insert warning:", dbErr);
+      console.error("Order DB insert failed:", dbErr);
+      return NextResponse.json(
+        { error: "Unable to save order to our database. Please send your order directly on WhatsApp." },
+        { status: 500 }
+      );
     }
     return NextResponse.json(newOrder, { status: 201 });
   } catch {

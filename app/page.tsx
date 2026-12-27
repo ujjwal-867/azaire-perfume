@@ -1,15 +1,19 @@
+import { Suspense } from "react";
 import { AzaireStorefront } from "@/components/AzaireStorefront";
-import { FRAGRANCES } from "@/data/azaire";
+import { readPublicStore } from "@/lib/store";
 
 const SITE_URL = "https://azaire-perfume.vercel.app";
 
-export default function Home() {
-  const productSchemas = FRAGRANCES.map((item) => ({
+async function DynamicProductSchemas() {
+  const { fragrances } = await readPublicStore();
+  const productSchemas = fragrances.map((item) => ({
     "@context": "https://schema.org",
     "@type": "Product",
     name: `${item.name} Solid Perfume, 15 g`,
     image: item.imageUrl
-      ? `${SITE_URL}${item.imageUrl}`
+      ? item.imageUrl.startsWith("http")
+        ? item.imageUrl
+        : `${SITE_URL}${item.imageUrl}`
       : `${SITE_URL}/images/products/shafaa.webp`,
     description: item.description,
     brand: {
@@ -28,11 +32,19 @@ export default function Home() {
   }));
 
   return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchemas) }}
+    />
+  );
+}
+
+export default function Home() {
+  return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchemas) }}
-      />
+      <Suspense fallback={null}>
+        <DynamicProductSchemas />
+      </Suspense>
       <AzaireStorefront />
     </>
   );

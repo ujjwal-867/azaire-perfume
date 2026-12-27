@@ -56,7 +56,7 @@ export async function POST(request: Request) {
       rating,
       message,
       date: "Recent Guest",
-      approved: true,
+      approved: false,
     };
 
     await insertFeedback(entry);

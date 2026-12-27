@@ -93,6 +93,7 @@ export function CartDrawer({
   const [error, setError] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
+  const [saveWarning, setSaveWarning] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -125,7 +126,13 @@ export function CartDrawer({
     }
 
     setSubmitting(true);
-    const resolvedOrderId = `AZ-2026-${Date.now().toString().slice(-4)}`;
+    setSaveWarning(null);
+    const bytes = new Uint8Array(3);
+    crypto.getRandomValues(bytes);
+    const hexId = Array.from(bytes, (b) => b.toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase();
+    const resolvedOrderId = `AZ-2026-${hexId}`;
     const snapshotItems = [...items];
     const fullAddress = `${shippingAddress.trim()}, ${cityPin.trim()}`;
 
@@ -141,11 +148,12 @@ export function CartDrawer({
       deliveryLabel,
     });
 
-    // Save order to Supabase/API first (bounded to 1.5s so WhatsApp still opens fast)
+    // Save order to Supabase/API first (bounded to 2.5s)
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1500);
+    const timer = setTimeout(() => controller.abort(), 2500);
+    let savedToServer = false;
     try {
-      await fetch("/api/orders", {
+      const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
@@ -159,10 +167,17 @@ export function CartDrawer({
           items: snapshotItems,
         }),
       });
+      savedToServer = res.ok;
     } catch {
-      // Never block WhatsApp redirect if network times out
+      savedToServer = false;
     } finally {
       clearTimeout(timer);
+    }
+
+    if (!savedToServer) {
+      setSaveWarning(
+        "Order record could not be saved online—please send the WhatsApp message below so our team has your order."
+      );
     }
 
     setOrderId(resolvedOrderId);
@@ -241,9 +256,15 @@ export function CartDrawer({
                 </p>
               )}
               <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#9e9485]">
-                Your completed proforma has been sent to WhatsApp. Tap send in
-                WhatsApp so our team can confirm and contact you directly.
+                Your completed proforma has been prepared for WhatsApp. Tap send
+                in WhatsApp so our team can confirm and contact you directly.
               </p>
+
+              {saveWarning && (
+                <div className="mt-3 max-w-xs border border-amber-500/40 bg-amber-950/30 px-3 py-2 text-[11px] text-amber-200">
+                  {saveWarning}
+                </div>
+              )}
 
               {whatsappUrl && (
                 <a

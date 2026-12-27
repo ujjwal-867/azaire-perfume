@@ -206,26 +206,7 @@ export const MEMBERSHIP_PERKS = [
   "15% member privilege across all extraits, combos, and refills",
 ];
 
-export const INITIAL_FEEDBACK: FeedbackEntry[] = [
-  {
-    id: "fb-1",
-    name: "Aarav M.",
-    rating: "5 / 5 — Extraordinary",
-    message:
-      "Velouré stays on my wrist well past midnight. The solid tin feels like a piece of jewelry in my pocket.",
-    date: "Verified Collector",
-    approved: true,
-  },
-  {
-    id: "fb-2",
-    name: "Meher K.",
-    rating: "5 / 5 — Extraordinary",
-    message:
-      "Sana-Al-Noir has the most balanced rose and frankincense opening I have worn. Effortlessly elegant.",
-    date: "Privilege Member",
-    approved: true,
-  },
-];
+export const INITIAL_FEEDBACK: FeedbackEntry[] = [];
 
 export const INITIAL_ORDERS: Order[] = [
   {

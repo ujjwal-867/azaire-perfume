@@ -65,6 +65,7 @@ const EMPTY_FRAGRANCE_FORM: Omit<Fragrance, "id"> = {
   price: 549,
   description: "",
   visualType: "tin",
+  imageUrl: "",
   monogramLetter: "",
   accentNote: "",
   inStock: true,
@@ -197,6 +198,7 @@ export function AdminPortal() {
       price: item.price,
       description: item.description,
       visualType: item.visualType,
+      imageUrl: item.imageUrl ?? "",
       monogramLetter: item.monogramLetter ?? "",
       accentNote: item.accentNote,
       inStock: item.inStock,
@@ -1184,6 +1186,24 @@ export function AdminPortal() {
 
               <div>
                 <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
+                  Product Image URL (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={fragranceForm.imageUrl ?? ""}
+                  onChange={(e) =>
+                    setFragranceForm({
+                      ...fragranceForm,
+                      imageUrl: e.target.value,
+                    })
+                  }
+                  placeholder="/images/products/shafaa.webp or https://..."
+                  className="mt-1 w-full border border-[#d4af6a]/25 bg-[#080706] px-3 py-2 text-xs text-[#f4eee4]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
                   Description
                 </label>
                 <textarea
@@ -1356,6 +1376,24 @@ export function AdminPortal() {
                     className="mt-1 w-full border border-[#d4af6a]/25 bg-[#080706] px-3 py-2 text-xs text-[#f4eee4]"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
+                  Product Image URL (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={fragranceForm.imageUrl ?? ""}
+                  onChange={(e) =>
+                    setFragranceForm({
+                      ...fragranceForm,
+                      imageUrl: e.target.value,
+                    })
+                  }
+                  placeholder="/images/products/shafaa.webp or https://..."
+                  className="mt-1 w-full border border-[#d4af6a]/25 bg-[#080706] px-3 py-2 text-xs text-[#f4eee4]"
+                />
               </div>
 
               <div>

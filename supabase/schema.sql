@@ -10,6 +10,7 @@ create table if not exists public.fragrances (
   price integer not null,
   description text not null,
   visual_type text not null default 'tin' check (visual_type in ('tin', 'monogram')),
+  image_url text,
   monogram_letter text,
   accent_note text not null,
   in_stock boolean not null default true,
@@ -58,16 +59,29 @@ create table if not exists public.waitlist (
   created_at timestamptz not null default now()
 );
 
--- Restrict direct browser access (anon/authenticated) and grant full access to server-side service_role
+alter table public.fragrances add column if not exists image_url text;
+
+-- Restrict direct browser access (anon/authenticated), enable RLS, and allow server-side service_role
 revoke all on all tables in schema public from anon, authenticated;
 grant usage on schema public to service_role;
 grant all privileges on all tables in schema public to service_role;
 
-alter table public.fragrances disable row level security;
-alter table public.combos disable row level security;
-alter table public.orders disable row level security;
-alter table public.feedback disable row level security;
-alter table public.waitlist disable row level security;
+alter table public.fragrances enable row level security;
+alter table public.combos enable row level security;
+alter table public.orders enable row level security;
+alter table public.feedback enable row level security;
+alter table public.waitlist enable row level security;
+
+drop policy if exists "service_role_all_fragrances" on public.fragrances;
+create policy "service_role_all_fragrances" on public.fragrances for all to service_role using (true) with check (true);
+drop policy if exists "service_role_all_combos" on public.combos;
+create policy "service_role_all_combos" on public.combos for all to service_role using (true) with check (true);
+drop policy if exists "service_role_all_orders" on public.orders;
+create policy "service_role_all_orders" on public.orders for all to service_role using (true) with check (true);
+drop policy if exists "service_role_all_feedback" on public.feedback;
+create policy "service_role_all_feedback" on public.feedback for all to service_role using (true) with check (true);
+drop policy if exists "service_role_all_waitlist" on public.waitlist;
+create policy "service_role_all_waitlist" on public.waitlist for all to service_role using (true) with check (true);
 
 -- Seed Signature Fragrances
 insert into public.fragrances (
@@ -165,25 +179,5 @@ insert into public.combos (id, name, pair, price, original_price, description) v
     1049,
     1148,
     'Two radiant unisex extraits crafted for evening ceremonies and signature gifting.'
-  )
-on conflict (id) do nothing;
-
--- Seed Initial Guestbook Reviews
-insert into public.feedback (id, name, rating, message, date, approved) values
-  (
-    'fb-1',
-    'Aarav M.',
-    '5 / 5 — Extraordinary',
-    'Velouré stays on my wrist well past midnight. The solid tin feels like a piece of jewelry in my pocket.',
-    'Verified Collector',
-    true
-  ),
-  (
-    'fb-2',
-    'Meher K.',
-    '5 / 5 — Extraordinary',
-    'Sana-Al-Noir has the most balanced rose and frankincense opening I have worn. Effortlessly elegant.',
-    'Privilege Member',
-    true
   )
 on conflict (id) do nothing;
