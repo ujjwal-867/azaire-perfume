@@ -505,6 +505,7 @@ export function CartDrawer({
             </p>
             {step === "bag" ? (
               <button
+                key="proceed-proforma-btn"
                 type="button"
                 onClick={() => setStep("checkout")}
                 className="mt-4 flex w-full items-center justify-center gap-2 bg-[#d4af6a] py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#080706] transition-colors hover:bg-[#ebd09b]"
@@ -514,6 +515,7 @@ export function CartDrawer({
               </button>
             ) : (
               <button
+                key="submit-proforma-btn"
                 type="submit"
                 form="azaire-checkout-form"
                 disabled={submitting}
