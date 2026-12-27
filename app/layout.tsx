@@ -1,10 +1,37 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+const SITE_URL = "https://azaire-perfume.vercel.app";
+
 export const metadata: Metadata = {
-  title: "AZAIRE — Essence Beyond Desire | Luxury Fragrance House",
+  metadataBase: new URL(SITE_URL),
+  title: "AZAIRE — Essence Beyond Desire | Solid Perfumes & Luxury Extraits",
   description:
-    "Discover AZAIRE's curated collection of artisanal solid extraits, signature duos, and upcoming liquid perfumes crafted for timeless presence.",
+    "Discover AZAIRE's alcohol-free, direct-use 15g solid perfumes (Shafaa, Velouré, Élan D'or, Sana-Al-Noir) and signature duos crafted for lasting intimacy.",
+  openGraph: {
+    title: "AZAIRE — Essence Beyond Desire",
+    description:
+      "Alcohol-free, direct-use 15g solid perfumes crafted in small batches with saffron, vetiver, Damascus rose, and aged oud.",
+    url: SITE_URL,
+    siteName: "AZAIRE Perfume House",
+    images: [
+      {
+        url: "/images/products/shafaa.webp",
+        width: 640,
+        height: 674,
+        alt: "AZAIRE Shafaa Solid Perfume",
+      },
+    ],
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AZAIRE — Essence Beyond Desire",
+    description:
+      "Direct-use 15g solid perfumes crafted in small batches.",
+    images: ["/images/products/shafaa.webp"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

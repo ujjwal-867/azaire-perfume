@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Check, Sparkles, Star } from "lucide-react";
 import {
   COMBOS,
@@ -477,6 +478,43 @@ export function AzaireStorefront() {
                 </div>
               ))}
             </div>
+
+            {/* Format, Net Weight, Ingredients & Allergen Notice */}
+            <div className="mt-6 grid grid-cols-1 gap-4 border border-[#d4af6a]/20 bg-[#100e0c] p-5 text-xs text-[#9e9485] sm:grid-cols-3">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ebd09b]">
+                  FORMAT &amp; NET WEIGHT
+                </p>
+                <p className="mt-1.5 leading-relaxed">
+                  All current fragrances are{" "}
+                  <strong className="text-[#f4eee4]">
+                    ready-to-use Solid Perfumes (15g net weight per tin)
+                  </strong>
+                  —alcohol-free and applied directly to wrists, neck, or pulse
+                  points.
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ebd09b]">
+                  INGREDIENTS
+                </p>
+                <p className="mt-1.5 leading-relaxed">
+                  Natural beeswax / plant waxes, cold-pressed jojoba &amp;
+                  fractionated coconut carrier oils, Vitamin E, and
+                  IFRA-compliant parfum oils.
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#ebd09b]">
+                  ALLERGEN &amp; SKIN SAFETY
+                </p>
+                <p className="mt-1.5 leading-relaxed">
+                  For external use only. Contains natural botanical &amp;
+                  fragrance oils; perform a small wrist patch test 24 hours
+                  before regular use if you have sensitive skin.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -558,8 +596,13 @@ export function AzaireStorefront() {
                 </p>
                 <p className="mt-3 max-w-md text-xs leading-relaxed text-[#9e9485]">
                   Join the inner circle of AZAIRE collectors for private
-                  previews, complimentary personalization, and member-only
-                  pricing across every release.
+                  previews, complimentary personalization, and 15% member
+                  savings on all{" "}
+                  <strong className="text-[#f4eee4]">eligible orders</strong>{" "}
+                  (all single solid perfumes, two-perfume combos, and upcoming
+                  liquid perfume bottles, excluding shipping fees). Your 2-year
+                  validity starts on the date your membership order is
+                  confirmed.
                 </p>
               </div>
 
@@ -767,21 +810,37 @@ export function AzaireStorefront() {
 
                 <div>
                   <h3 className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#ebd09b]">
-                    CUSTOMER CARE
+                    POLICIES &amp; CARE
                   </h3>
                   <ul className="mt-3 space-y-2 text-xs text-[#9e9485]">
                     <li>
-                      <a href="#specifications" className="hover:text-[#ebd09b]">
-                        Scent Specifications
-                      </a>
+                      <Link
+                        href="/shipping-policy"
+                        className="hover:text-[#ebd09b]"
+                      >
+                        Shipping Policy
+                      </Link>
                     </li>
                     <li>
-                      <a href="#feedback" className="hover:text-[#ebd09b]">
-                        Collector Reviews
-                      </a>
+                      <Link
+                        href="/refund-policy"
+                        className="hover:text-[#ebd09b]"
+                      >
+                        Refund &amp; Cancellation
+                      </Link>
                     </li>
                     <li>
-                      <span>Shipping &amp; Returns</span>
+                      <Link
+                        href="/privacy-policy"
+                        className="hover:text-[#ebd09b]"
+                      >
+                        Privacy Policy
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/terms" className="hover:text-[#ebd09b]">
+                        Terms &amp; Conditions
+                      </Link>
                     </li>
                   </ul>
                 </div>
@@ -843,10 +902,11 @@ export function AzaireStorefront() {
                 aria-label="Follow @azaire_perfumes on Instagram"
               >
                 <Image
-                  src="/images/azaire-instagram-qr.jpg"
+                  src="/images/azaire-instagram-qr.webp"
                   alt="AZAIRE Perfumes Instagram QR Code"
                   width={128}
                   height={128}
+                  loading="lazy"
                   className="h-32 w-32 object-cover"
                 />
               </a>

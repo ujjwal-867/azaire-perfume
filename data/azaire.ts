@@ -88,12 +88,12 @@ export const FRAGRANCES: Fragrance[] = [
     name: "Shafaa",
     eyebrow: "SIGNATURE · FOR HER",
     category: "FOR HER",
-    format: "Solid Extrait · 15g",
+    format: "Solid Perfume · 15g Net Wt.",
     price: 499,
     description:
       "Luminous white jasmine and Kashmir saffron resting on a veil of warm cashmere musk.",
     visualType: "tin",
-    imageUrl: "/images/products/shafaa.jpg",
+    imageUrl: "/images/products/shafaa.webp",
     accentNote: "Floral Amber",
     inStock: true,
     notes: {
@@ -109,12 +109,12 @@ export const FRAGRANCES: Fragrance[] = [
     name: "Velouré",
     eyebrow: "SIGNATURE · FOR HIM",
     category: "FOR HIM",
-    format: "Solid Extrait · 15g",
+    format: "Solid Perfume · 15g Net Wt.",
     price: 499,
     description:
       "Smoked Haitian vetiver and Atlas cedarwood tempered by crushed black pepper and ambergris.",
     visualType: "tin",
-    imageUrl: "/images/products/veloure.jpg",
+    imageUrl: "/images/products/veloure.webp",
     accentNote: "Woody Spice",
     inStock: true,
     notes: {
@@ -130,12 +130,12 @@ export const FRAGRANCES: Fragrance[] = [
     name: "Élan D'or",
     eyebrow: "ATELIER · UNISEX",
     category: "UNISEX",
-    format: "Solid Extrait · 15g",
+    format: "Solid Perfume · 15g Net Wt.",
     price: 549,
     description:
       "Sun-drenched Sicilian bergamot and golden neroli layered over resinous labdanum and aged oud.",
     visualType: "tin",
-    imageUrl: "/images/products/elan-dor.jpg",
+    imageUrl: "/images/products/elan-dor.webp",
     accentNote: "Citrus Resin",
     inStock: true,
     notes: {
@@ -151,12 +151,12 @@ export const FRAGRANCES: Fragrance[] = [
     name: "Sana-Al-Noir",
     eyebrow: "LIMITED EDITION · UNISEX",
     category: "UNISEX",
-    format: "Solid Extrait · 15g",
+    format: "Solid Perfume · 15g Net Wt.",
     price: 599,
     description:
       "Sacred Omani frankincense and Damascus rose infused with Mysore sandalwood and glowing amber.",
     visualType: "monogram",
-    imageUrl: "/images/products/sana-al-noir.jpg",
+    imageUrl: "/images/products/sana-al-noir.webp",
     monogramLetter: "S",
     accentNote: "Royal Oud & Rose",
     inStock: true,
@@ -221,7 +221,7 @@ export const INITIAL_FEEDBACK: FeedbackEntry[] = [
     name: "Meher K.",
     rating: "5 / 5 — Extraordinary",
     message:
-      "Sana Al Nure has the most balanced rose and frankincense opening I have worn. Effortlessly elegant.",
+      "Sana-Al-Noir has the most balanced rose and frankincense opening I have worn. Effortlessly elegant.",
     date: "Privilege Member",
     approved: true,
   },

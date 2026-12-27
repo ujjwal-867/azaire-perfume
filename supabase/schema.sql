@@ -124,7 +124,7 @@ insert into public.fragrances (
   ),
   (
     'sana-al-nure',
-    'Sana Al Nure',
+    'Sana-Al-Noir',
     'LIMITED EDITION · UNISEX',
     'UNISEX',
     'Solid Extrait · 15g',
@@ -160,7 +160,7 @@ insert into public.combos (id, name, pair, price, original_price, description) v
   ),
   (
     'combo-royal-atelier',
-    'Élan D''or + Sana Al Nure',
+    'Élan D''or + Sana-Al-Noir',
     'Unisex Atelier Pair · 2 × 15g',
     1049,
     1148,
@@ -182,7 +182,7 @@ insert into public.feedback (id, name, rating, message, date, approved) values
     'fb-2',
     'Meher K.',
     '5 / 5 — Extraordinary',
-    'Sana Al Nure has the most balanced rose and frankincense opening I have worn. Effortlessly elegant.',
+    'Sana-Al-Noir has the most balanced rose and frankincense opening I have worn. Effortlessly elegant.',
     'Privilege Member',
     true
   )
