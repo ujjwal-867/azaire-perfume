@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { AzaireLogo } from "./AzaireLogo";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface PolicyLayoutProps {
   eyebrow: string;
@@ -28,13 +29,16 @@ export function PolicyLayout({
             </span>
           </Link>
 
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 border border-[#d4af6a]/35 px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-[#ebd09b] transition-colors hover:bg-[#d4af6a] hover:text-[#080706]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Store</span>
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 border border-[#d4af6a]/35 px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-[#ebd09b] transition-colors hover:bg-[#d4af6a] hover:text-[#080706]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to Store</span>
+            </Link>
+          </div>
         </div>
       </header>
 

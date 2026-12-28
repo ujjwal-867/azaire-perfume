@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { AzaireLogo } from "./AzaireLogo";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface NavbarProps {
   cartCount: number;
@@ -57,7 +58,9 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <ThemeToggle />
+
           <button
             type="button"
             onClick={onOpenCart}

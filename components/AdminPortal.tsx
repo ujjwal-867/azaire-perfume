@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AzaireLogo } from "./AzaireLogo";
+import { ThemeToggle } from "./ThemeToggle";
 import {
   Check,
   Copy,
@@ -657,6 +658,7 @@ export function AdminPortal() {
             </div>
 
             <div className="flex items-center gap-3">
+              <ThemeToggle />
               <button
                 type="button"
                 onClick={() => void fetchAdminData()}

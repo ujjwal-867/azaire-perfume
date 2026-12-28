@@ -13,21 +13,102 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
+:root {
+  --az-bg: #080706;
+  --az-bg-alt: #0b0a08;
+  --az-surface: #100e0c;
+  --az-surface-2: #141210;
+  --az-text: #f4eee4;
+  --az-muted: #9e9485;
+  --az-gold: #d4af6a;
+  --az-gold-hi: #ebd09b;
+  --az-border: rgba(212, 175, 106, 0.22);
+}
+
+html[data-theme="light"] {
+  --az-bg: #faf7f2;
+  --az-bg-alt: #f3ede2;
+  --az-surface: #ffffff;
+  --az-surface-2: #f7f2e8;
+  --az-text: #1c1917;
+  --az-muted: #6b6257;
+  --az-gold: #9a7432;
+  --az-gold-hi: #7c5b22;
+  --az-border: rgba(154, 116, 50, 0.28);
+}
+
 html {
   scroll-behavior: smooth;
-  background-color: #080706;
-  color: #f4eee4;
+  background-color: var(--az-bg);
+  color: var(--az-text);
 }
 
 body {
-  background-color: #080706;
-  color: #f4eee4;
+  background-color: var(--az-bg);
+  color: var(--az-text);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Light mood adaptive overrides for existing utility classes */
+html[data-theme="light"] .bg-\[\#080706\],
+html[data-theme="light"] .bg-\[\#080706\]\/90,
+html[data-theme="light"] .bg-\[\#080706\]\/80 {
+  background-color: #faf7f2 !important;
+}
+
+html[data-theme="light"] .bg-\[\#0b0a08\] {
+  background-color: #f3ede2 !important;
+}
+
+html[data-theme="light"] .bg-\[\#0d0b09\] {
+  background-color: #fbf8f3 !important;
+}
+
+html[data-theme="light"] .bg-\[\#0e0c0a\],
+html[data-theme="light"] .bg-\[\#0c0a08\],
+html[data-theme="light"] .bg-\[\#100e0c\],
+html[data-theme="light"] .bg-\[\#12100d\],
+html[data-theme="light"] .bg-\[\#141210\],
+html[data-theme="light"] .bg-\[\#1a1713\] {
+  background-color: #ffffff !important;
+}
+
+html[data-theme="light"] .bg-\[\#161411\] {
+  background-color: #161411 !important; /* keep studio product card frame dark for contrast with dark tins */
+}
+
+html[data-theme="light"] .text-\[\#f4eee4\],
+html[data-theme="light"] .text-\[\#f4eee4\]\/90,
+html[data-theme="light"] .text-\[\#f4eee4\]\/80 {
+  color: #1c1917 !important;
+}
+
+html[data-theme="light"] .text-\[\#9e9485\] {
+  color: #6b6257 !important;
+}
+
+html[data-theme="light"] .text-\[\#ebd09b\],
+html[data-theme="light"] .text-\[\#d4af6a\] {
+  color: #8f6a29 !important;
+}
+
+html[data-theme="light"] .liquid-banner-bg {
+  background: linear-gradient(
+    90deg,
+    #f3ede2 0%,
+    #e9dcc5 50%,
+    #f3ede2 100%
+  ) !important;
+}
+
+html[data-theme="light"] .text-\[\#d4c8b4\]\/85 {
+  color: #4f463c !important;
 }
 
 .gold-border {
-  border-color: rgba(212, 175, 106, 0.22);
+  border-color: var(--az-border);
 }
 
 .gold-border-strong {
@@ -57,11 +138,11 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #080706;
+  background: var(--az-bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(212, 175, 106, 0.3);
+  background: rgba(212, 175, 106, 0.35);
   border-radius: 9999px;
 }
 
