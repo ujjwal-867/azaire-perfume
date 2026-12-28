@@ -15,6 +15,7 @@ export function PerfumeLabelCard({ fragrance }: PerfumeLabelCardProps) {
             alt={`${fragrance.name} — AZAIRE Solid Perfume`}
             fill
             quality={95}
+            unoptimized={fragrance.imageUrl.startsWith("data:")}
             className="object-contain transition-transform duration-500 group-hover:scale-[1.03]"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           />

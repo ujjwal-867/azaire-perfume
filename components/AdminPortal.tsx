@@ -21,6 +21,7 @@ import {
   ShoppingBag,
   Sparkles,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import {
@@ -116,6 +117,45 @@ export function AdminPortal() {
     setTimeout(() => {
       setToast((curr) => (curr === msg ? null : curr));
     }, 2600);
+  };
+
+  const handleImageFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("Please select a valid image file.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onload = () => {
+        const maxSide = 720;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, w, h);
+
+        let dataUrl = canvas.toDataURL("image/webp", 0.85);
+        if (!dataUrl.startsWith("data:image/webp")) {
+          dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        }
+        if (dataUrl.length > 350000) {
+          dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+        }
+        setFragranceForm((prev) => ({ ...prev, imageUrl: dataUrl }));
+        showToast("Image ready to save");
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
   };
 
   const fetchAdminData = useCallback(async () => {
@@ -1184,21 +1224,65 @@ export function AdminPortal() {
                 </div>
               </div>
 
-              <div>
+              <div className="space-y-2">
                 <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
-                  Product Image URL (Optional)
+                  Product Image (Upload or URL — Optional)
                 </label>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex cursor-pointer items-center gap-2 border border-[#d4af6a]/45 bg-[#141210] px-3.5 py-2 text-[10px] uppercase tracking-[0.2em] text-[#ebd09b] transition-colors hover:bg-[#d4af6a] hover:text-[#080706]">
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>Upload Photo</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageFileSelect}
+                      className="hidden"
+                    />
+                  </label>
+                  {fragranceForm.imageUrl && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFragranceForm({ ...fragranceForm, imageUrl: "" })
+                      }
+                      className="border border-red-500/35 px-3 py-2 text-[10px] uppercase tracking-[0.18em] text-red-300 hover:bg-red-500/15"
+                    >
+                      Remove Photo
+                    </button>
+                  )}
+                </div>
+
+                {fragranceForm.imageUrl && (
+                  <div className="mt-2 flex items-center gap-3 border border-[#d4af6a]/20 bg-[#080706] p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={fragranceForm.imageUrl}
+                      alt="Preview"
+                      className="h-14 w-14 rounded-sm object-contain"
+                    />
+                    <span className="truncate text-[11px] text-[#9e9485]">
+                      {fragranceForm.imageUrl.startsWith("data:")
+                        ? "Uploaded photo ready"
+                        : fragranceForm.imageUrl}
+                    </span>
+                  </div>
+                )}
+
                 <input
                   type="text"
-                  value={fragranceForm.imageUrl ?? ""}
+                  value={
+                    fragranceForm.imageUrl?.startsWith("data:")
+                      ? ""
+                      : fragranceForm.imageUrl ?? ""
+                  }
                   onChange={(e) =>
                     setFragranceForm({
                       ...fragranceForm,
                       imageUrl: e.target.value,
                     })
                   }
-                  placeholder="/images/products/shafaa.webp or https://..."
-                  className="mt-1 w-full border border-[#d4af6a]/25 bg-[#080706] px-3 py-2 text-xs text-[#f4eee4]"
+                  placeholder="Or paste image URL (/images/products/shafaa.webp or https://...)"
+                  className="w-full border border-[#d4af6a]/25 bg-[#080706] px-3 py-2 text-xs text-[#f4eee4]"
                 />
               </div>
 
@@ -1376,24 +1460,6 @@ export function AdminPortal() {
                     className="mt-1 w-full border border-[#d4af6a]/25 bg-[#080706] px-3 py-2 text-xs text-[#f4eee4]"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-[10px] uppercase tracking-[0.2em] text-[#9e9485]">
-                  Product Image URL (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={fragranceForm.imageUrl ?? ""}
-                  onChange={(e) =>
-                    setFragranceForm({
-                      ...fragranceForm,
-                      imageUrl: e.target.value,
-                    })
-                  }
-                  placeholder="/images/products/shafaa.webp or https://..."
-                  className="mt-1 w-full border border-[#d4af6a]/25 bg-[#080706] px-3 py-2 text-xs text-[#f4eee4]"
-                />
               </div>
 
               <div>

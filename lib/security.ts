@@ -70,3 +70,19 @@ export function normalizeIndianPhone(rawPhone: string): string | null {
 export function hasHoneypotTriggered(body: Record<string, unknown>): boolean {
   return Boolean(body.website || body._bot_trap || body.fax);
 }
+
+export function sanitizeImageUrl(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith("/") || trimmed.startsWith("https://")) {
+    return trimmed.slice(0, 500);
+  }
+  if (
+    /^data:image\/(webp|jpeg|jpg|png);base64,[A-Za-z0-9+/=]+$/.test(trimmed) &&
+    trimmed.length <= 350000
+  ) {
+    return trimmed;
+  }
+  return undefined;
+}

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { Fragrance } from "@/data/azaire";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { sanitizeText } from "@/lib/security";
+import { sanitizeImageUrl, sanitizeText } from "@/lib/security";
 import { upsertFragrance } from "@/lib/store";
 
 const ALLOWED_CATEGORIES: Fragrance["category"][] = [
@@ -45,12 +45,7 @@ export async function POST(request: Request) {
       .replace(/(^-|-$)/g, "");
     const id = `${slug || "fragrance"}-${Date.now().toString().slice(-4)}`;
 
-    const rawImageUrl = sanitizeText(payload.imageUrl, 300);
-    const imageUrl =
-      rawImageUrl &&
-      (rawImageUrl.startsWith("/") || rawImageUrl.startsWith("https://"))
-        ? rawImageUrl
-        : undefined;
+    const imageUrl = sanitizeImageUrl(payload.imageUrl);
 
     const newFragrance: Fragrance = {
       id,

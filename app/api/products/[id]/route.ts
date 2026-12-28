@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Fragrance } from "@/data/azaire";
 import { isAdminAuthenticated } from "@/lib/auth";
+import { sanitizeImageUrl } from "@/lib/security";
 import {
   deleteFragranceById,
   readStore,
@@ -28,10 +29,16 @@ export async function PATCH(
       );
     }
 
+    const imageUrl =
+      updates.imageUrl !== undefined
+        ? sanitizeImageUrl(updates.imageUrl)
+        : current.imageUrl;
+
     const updated: Fragrance = {
       ...current,
       ...updates,
       id: current.id,
+      imageUrl,
       price:
         updates.price !== undefined ? Number(updates.price) : current.price,
       notes: updates.notes
