@@ -1,9 +1,9 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Sparkles, Star } from "lucide-react";
+import { ArrowRight, Check, Loader2, Sparkles, Star } from "lucide-react";
 import {
   COMBOS,
   ComboOffer,
@@ -39,6 +39,7 @@ export function AzaireStorefront() {
   // Liquid perfume waitlist
   const [selectedSize, setSelectedSize] = useState<string>("50ml");
   const [waitlistEmail, setWaitlistEmail] = useState("");
+  const [waitlistSubmitting, setWaitlistSubmitting] = useState(false);
   const [waitlistJoined, setWaitlistJoined] = useState(false);
   const [waitlistError, setWaitlistError] = useState<string | null>(null);
 
@@ -48,8 +49,29 @@ export function AzaireStorefront() {
   const [fbName, setFbName] = useState("");
   const [fbRating, setFbRating] = useState("5 / 5 — Extraordinary");
   const [fbMessage, setFbMessage] = useState("");
+  const [fbSubmitting, setFbSubmitting] = useState(false);
   const [fbSubmitted, setFbSubmitted] = useState(false);
   const [fbError, setFbError] = useState<string | null>(null);
+
+  // Magnetic Hero CTA
+  const [magnetOffset, setMagnetOffset] = useState({ x: 0, y: 0 });
+
+  // Tab Pill Glide refs & indicator
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [pillStyle, setPillStyle] = useState<{ left: number; width: number }>({
+    left: 0,
+    width: 0,
+  });
+
+  useEffect(() => {
+    const activeBtn = tabRefs.current[activeCategory];
+    if (activeBtn) {
+      setPillStyle({
+        left: activeBtn.offsetLeft,
+        width: activeBtn.offsetWidth,
+      });
+    }
+  }, [activeCategory]);
 
   useEffect(() => {
     fetch("/api/store")
@@ -119,8 +141,9 @@ export function AzaireStorefront() {
 
   const handleWaitlistSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!waitlistEmail.trim()) return;
+    if (!waitlistEmail.trim() || waitlistSubmitting) return;
     setWaitlistError(null);
+    setWaitlistSubmitting(true);
     try {
       const res = await fetch("/api/waitlist", {
         method: "POST",
@@ -140,13 +163,16 @@ export function AzaireStorefront() {
       showToast(`Added to the ${selectedSize} Liquid Perfume private waitlist`);
     } catch {
       setWaitlistError("Network error. Please try again.");
+    } finally {
+      setWaitlistSubmitting(false);
     }
   };
 
   const handleFeedbackSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!fbName.trim() || !fbMessage.trim()) return;
+    if (!fbName.trim() || !fbMessage.trim() || fbSubmitting) return;
     setFbError(null);
+    setFbSubmitting(true);
 
     try {
       const res = await fetch("/api/feedback", {
@@ -170,6 +196,8 @@ export function AzaireStorefront() {
       setTimeout(() => setFbSubmitted(false), 4000);
     } catch {
       setFbError("Network error. Please try again.");
+    } finally {
+      setFbSubmitting(false);
     }
   };
 
@@ -210,7 +238,23 @@ export function AzaireStorefront() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
                 href="#collection"
-                className="group inline-flex items-center gap-3 border border-[#d4af6a]/55 bg-transparent px-6 py-3 text-[10px] font-medium uppercase tracking-[0.26em] text-[#ebd09b] transition-all duration-300 hover:border-[#ebd09b] hover:bg-[#d4af6a] hover:text-[#080706]"
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const x = Math.max(
+                    -5,
+                    Math.min(5, (e.clientX - rect.left - rect.width / 2) * 0.14)
+                  );
+                  const y = Math.max(
+                    -5,
+                    Math.min(5, (e.clientY - rect.top - rect.height / 2) * 0.22)
+                  );
+                  setMagnetOffset({ x, y });
+                }}
+                onMouseLeave={() => setMagnetOffset({ x: 0, y: 0 })}
+                style={{
+                  transform: `translate3d(${magnetOffset.x}px, ${magnetOffset.y}px, 0)`,
+                }}
+                className="group inline-flex items-center gap-3 border border-[#d4af6a]/55 bg-transparent px-6 py-3 text-[10px] font-medium uppercase tracking-[0.26em] text-[#ebd09b] transition-[transform,background-color,border-color,color] duration-200 ease-out hover:border-[#ebd09b] hover:bg-[#d4af6a] hover:text-[#080706]"
               >
                 <span>EXPLORE THE COLLECTION</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
@@ -256,17 +300,20 @@ export function AzaireStorefront() {
               </p>
             </div>
 
-            {/* Category Tabs */}
+            {/* Category Tabs with gliding indicator */}
             <div
               role="tablist"
               aria-label="Filter fragrances by category"
-              className="mt-8 flex flex-wrap gap-6 border-b border-[#d4af6a]/15 pb-3"
+              className="relative mt-8 flex flex-wrap gap-6 border-b border-[#d4af6a]/15 pb-3"
             >
               {FILTER_TABS.map((tab) => {
                 const isActive = activeCategory === tab.value;
                 return (
                   <button
                     key={tab.value}
+                    ref={(el) => {
+                      tabRefs.current[tab.value] = el;
+                    }}
                     role="tab"
                     aria-selected={isActive}
                     type="button"
@@ -278,12 +325,19 @@ export function AzaireStorefront() {
                     }`}
                   >
                     {tab.label}
-                    {isActive && (
-                      <span className="absolute inset-x-0 -bottom-[13px] h-px bg-[#d4af6a]" />
-                    )}
                   </button>
                 );
               })}
+              {pillStyle.width > 0 && (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    left: pillStyle.left,
+                    width: pillStyle.width,
+                  }}
+                  className="pointer-events-none absolute bottom-0 h-[2px] bg-[#d4af6a] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                />
+              )}
             </div>
 
             {/* 4-Column Product Grid */}
@@ -551,9 +605,22 @@ export function AzaireStorefront() {
                 />
                 <button
                   type="submit"
-                  className="border border-[#d4af6a] bg-[#d4af6a] px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#080706] transition-colors hover:bg-[#ebd09b]"
+                  disabled={waitlistSubmitting}
+                  className="inline-flex min-w-[126px] items-center justify-center gap-2 border border-[#d4af6a] bg-[#d4af6a] px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#080706] transition-all duration-200 hover:bg-[#ebd09b] disabled:opacity-75"
                 >
-                  {waitlistJoined ? "RESERVED" : "NOTIFY ME"}
+                  {waitlistSubmitting ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span>SAVING</span>
+                    </>
+                  ) : waitlistJoined ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      <span>RESERVED</span>
+                    </>
+                  ) : (
+                    <span>NOTIFY ME</span>
+                  )}
                 </button>
               </form>
               {waitlistError && (
@@ -758,9 +825,22 @@ export function AzaireStorefront() {
                 <div className="flex items-center gap-4">
                   <button
                     type="submit"
-                    className="bg-[#d4af6a] px-7 py-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#080706] transition-colors hover:bg-[#ebd09b]"
+                    disabled={fbSubmitting}
+                    className="inline-flex min-w-[172px] items-center justify-center gap-2 bg-[#d4af6a] px-7 py-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#080706] transition-all duration-200 hover:bg-[#ebd09b] disabled:opacity-75"
                   >
-                    SUBMIT FEEDBACK
+                    {fbSubmitting ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>SUBMITTING...</span>
+                      </>
+                    ) : fbSubmitted ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" />
+                        <span>SUBMITTED</span>
+                      </>
+                    ) : (
+                      <span>SUBMIT FEEDBACK</span>
+                    )}
                   </button>
                   {fbSubmitted && (
                     <span className="text-xs text-[#ebd09b]">

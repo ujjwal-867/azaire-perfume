@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   FileText,
+  Loader2,
   MessageCircle,
   Minus,
   Plus,
@@ -540,14 +541,19 @@ export function CartDrawer({
                 type="submit"
                 form="azaire-checkout-form"
                 disabled={submitting}
-                className="mt-4 flex w-full items-center justify-center gap-2 bg-[#d4af6a] py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#080706] transition-colors hover:bg-[#ebd09b] disabled:opacity-60"
+                className="relative mt-4 flex w-full items-center justify-center gap-2 overflow-hidden bg-[#d4af6a] py-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#080706] transition-all hover:bg-[#ebd09b] disabled:opacity-80"
               >
-                <MessageCircle className="h-4 w-4" />
-                <span>
-                  {submitting
-                    ? "Preparing Proforma..."
-                    : "Send Proforma on WhatsApp"}
-                </span>
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Preparing Proforma...</span>
+                  </>
+                ) : (
+                  <>
+                    <MessageCircle className="h-4 w-4" />
+                    <span>Send Proforma on WhatsApp</span>
+                  </>
+                )}
               </button>
             )}
           </div>

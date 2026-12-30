@@ -7,6 +7,7 @@ const STORAGE_KEY = "azaire_theme";
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<"dark" | "light">("light");
+  const [squashing, setSquashing] = useState(false);
 
   useEffect(() => {
     const saved =
@@ -21,17 +22,22 @@ export function ThemeToggle() {
     document.documentElement.setAttribute("data-theme", next);
     localStorage.setItem(STORAGE_KEY, next);
     setTheme(next);
+    setSquashing(false);
+    requestAnimationFrame(() => setSquashing(true));
   };
 
   return (
     <button
       type="button"
       onClick={toggle}
+      onAnimationEnd={() => setSquashing(false)}
       aria-label={
         theme === "dark" ? "Switch to Light Mood" : "Switch to Dark Mood"
       }
       title={theme === "dark" ? "Switch to Light Mood" : "Switch to Dark Mood"}
-      className="inline-flex items-center justify-center rounded-sm border border-[#d4af6a]/35 bg-[#141210] p-1.5 text-[#ebd09b] transition-all hover:border-[#d4af6a] hover:bg-[#d4af6a]/10"
+      className={`inline-flex items-center justify-center rounded-sm border border-[#d4af6a]/35 bg-[#141210] p-1.5 text-[#ebd09b] transition-transform duration-150 hover:border-[#d4af6a] hover:bg-[#d4af6a]/10 active:scale-90 ${
+        squashing ? "az-toggle-squash" : ""
+      }`}
     >
       {theme === "dark" ? (
         <Sun className="h-3.5 w-3.5 text-[#d4af6a]" />

@@ -149,3 +149,67 @@ html[data-theme="light"] .text-\[\#d4c8b4\]\/85 {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(212, 175, 106, 0.55);
 }
+
+/* Micro-interactions (1-6) */
+@keyframes az-menu-open {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes az-squash {
+  0% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: scale(1.16, 0.84);
+  }
+  70% {
+    transform: scale(0.94, 1.06);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes az-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.az-origin-menu {
+  transform-origin: top right;
+  animation: az-menu-open 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.az-toggle-squash {
+  animation: az-squash 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.az-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 106, 0.06) 25%,
+    rgba(212, 175, 106, 0.16) 50%,
+    rgba(212, 175, 106, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: az-shimmer 1.6s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .az-origin-menu,
+  .az-toggle-squash,
+  .az-skeleton {
+    animation: none !important;
+  }
+}

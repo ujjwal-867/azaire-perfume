@@ -81,9 +81,9 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
         </div>
       </div>
 
-      {/* Mobile Dropdown */}
+      {/* Origin-aware Mobile Dropdown */}
       {mobileOpen && (
-        <div className="border-t border-[#d4af6a]/15 bg-[#0d0b09] px-6 py-4 lg:hidden">
+        <div className="az-origin-menu border-t border-[#d4af6a]/15 bg-[#0d0b09] px-6 py-4 lg:hidden">
           <nav className="flex flex-col gap-3">
             {NAV_LINKS.map((link) => (
               <a

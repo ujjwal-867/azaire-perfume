@@ -429,11 +429,26 @@ export function AdminPortal() {
 
   if (authChecking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#080706] text-[#ebd09b]">
-        <div className="flex items-center gap-3 text-xs uppercase tracking-[0.28em]">
-          <Sparkles className="h-4 w-4 animate-pulse text-[#d4af6a]" />
-          <span>Verifying Atelier Session</span>
-        </div>
+      <div className="flex min-h-screen flex-col bg-[#080706] text-[#f4eee4] lg:flex-row">
+        <aside className="w-full border-b border-[#d4af6a]/15 bg-[#0c0a08] p-5 lg:w-64 lg:border-b-0 lg:border-r">
+          <div className="az-skeleton h-9 w-36 rounded-sm" />
+          <div className="mt-8 space-y-2.5">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <div key={n} className="az-skeleton h-9 w-full rounded-sm" />
+            ))}
+          </div>
+        </aside>
+        <main className="flex-1 p-5 sm:p-8">
+          <div className="mx-auto max-w-6xl space-y-8">
+            <div className="az-skeleton h-12 w-64 rounded-sm" />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="az-skeleton h-28 w-full rounded-sm" />
+              ))}
+            </div>
+            <div className="az-skeleton h-64 w-full rounded-sm" />
+          </div>
+        </main>
       </div>
     );
   }
