@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { AzaireLogo } from "./AzaireLogo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -23,6 +23,52 @@ const NAV_LINKS = [
 
 export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string>("#home");
+  const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [pillStyle, setPillStyle] = useState<{ left: number; width: number }>({
+    left: 0,
+    width: 0,
+  });
+
+  // Update gliding pill position whenever activeHref changes or window resizes
+  useEffect(() => {
+    const updatePill = () => {
+      const activeEl = navLinkRefs.current[activeHref];
+      if (activeEl) {
+        setPillStyle({
+          left: activeEl.offsetLeft,
+          width: activeEl.offsetWidth,
+        });
+      }
+    };
+    updatePill();
+    window.addEventListener("resize", updatePill);
+    return () => window.removeEventListener("resize", updatePill);
+  }, [activeHref]);
+
+  // Sync active nav link as user scrolls through sections
+  useEffect(() => {
+    const sectionIds = NAV_LINKS.map((l) => l.href.slice(1));
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (!elements.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveHref(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: 0.05 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#d4af6a]/15 bg-[#080706]/90 backdrop-blur-md">
@@ -30,6 +76,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
         {/* Brand Crest */}
         <a
           href="#home"
+          onClick={() => setActiveHref("#home")}
           className="flex items-center gap-3 focus:outline-none"
           aria-label="AZAIRE Home"
         >
@@ -41,20 +88,41 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
           </span>
         </a>
 
-        {/* Desktop Nav */}
+        {/* Desktop Nav with Tab Pill Glide */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-5 lg:flex xl:gap-6"
+          className="relative hidden items-center gap-5 py-1 lg:flex xl:gap-6"
         >
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#9e9485] transition-colors duration-200 hover:text-[#ebd09b]"
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isActive = activeHref === link.href;
+            return (
+              <a
+                key={link.href}
+                ref={(el) => {
+                  navLinkRefs.current[link.href] = el;
+                }}
+                href={link.href}
+                onClick={() => setActiveHref(link.href)}
+                className={`relative py-1 text-[10px] font-medium uppercase tracking-[0.2em] transition-colors duration-200 ${
+                  isActive
+                    ? "text-[#ebd09b]"
+                    : "text-[#9e9485] hover:text-[#ebd09b]"
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
+          {pillStyle.width > 0 && (
+            <span
+              aria-hidden="true"
+              style={{
+                left: pillStyle.left,
+                width: pillStyle.width,
+              }}
+              className="pointer-events-none absolute bottom-0 h-[1.5px] bg-[#d4af6a] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            />
+          )}
         </nav>
 
         {/* Actions */}
@@ -76,7 +144,11 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
             className="inline-flex items-center justify-center rounded-sm border border-[#d4af6a]/25 p-1.5 text-[#ebd09b] lg:hidden"
             aria-label="Toggle Menu"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? (
+              <X className="h-4 w-4" />
+            ) : (
+              <Menu className="h-4 w-4" />
+            )}
           </button>
         </div>
       </div>
@@ -89,8 +161,15 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="py-1 text-[11px] font-medium uppercase tracking-[0.22em] text-[#9e9485] transition-colors hover:text-[#ebd09b]"
+                onClick={() => {
+                  setActiveHref(link.href);
+                  setMobileOpen(false);
+                }}
+                className={`py-1 text-[11px] font-medium uppercase tracking-[0.22em] transition-colors ${
+                  activeHref === link.href
+                    ? "text-[#ebd09b]"
+                    : "text-[#9e9485] hover:text-[#ebd09b]"
+                }`}
               >
                 {link.label}
               </a>
