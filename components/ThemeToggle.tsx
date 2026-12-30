@@ -6,14 +6,16 @@ import { Moon, Sun } from "lucide-react";
 const STORAGE_KEY = "azaire_theme";
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">("light");
 
   useEffect(() => {
     const saved =
       typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
-    if (saved === "light" || saved === "dark") {
+    if (saved === "dark" || saved === "light") {
       document.documentElement.setAttribute("data-theme", saved);
       setTheme(saved);
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
     }
   }, []);
 
