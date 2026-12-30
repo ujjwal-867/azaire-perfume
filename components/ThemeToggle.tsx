@@ -11,12 +11,9 @@ export function ThemeToggle() {
   useEffect(() => {
     const saved =
       typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
-    if (saved === "dark" || saved === "light") {
-      document.documentElement.setAttribute("data-theme", saved);
-      setTheme(saved);
-    } else {
-      document.documentElement.setAttribute("data-theme", "light");
-    }
+    const active = saved === "dark" || saved === "light" ? saved : "light";
+    document.documentElement.setAttribute("data-theme", active);
+    setTheme(active);
   }, []);
 
   const toggle = () => {
