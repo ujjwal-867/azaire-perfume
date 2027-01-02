@@ -31,11 +31,25 @@ async function DynamicProductSchemas() {
     },
   }));
 
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "AZAIRE Perfume",
+    alternateName: ["AZAIRE", "AZAIRE Perfume House"],
+    url: `${SITE_URL}/`,
+  };
+
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchemas) }}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchemas) }}
+      />
+    </>
   );
 }
 
